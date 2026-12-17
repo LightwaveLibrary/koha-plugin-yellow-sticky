@@ -92,3 +92,10 @@ prove -I. -It/lib t/        # note rules, REST spec, page script and translation
 Stickley is the plugin's mascot: a cheerful sticky note with a curled corner, waving with one hand
 and holding a pencil in the other, always ready to take a message. The artwork is in [brand/](brand/)
 as SVG (for print and the web) and PNG.
+
+## License
+
+Koha Yellow Sticky is free software: you can redistribute it and/or modify it under the terms of
+the GNU General Public License as published by the Free Software Foundation, either version 3 of
+the License, or (at your option) any later version, the same license as Koha itself. See
+[LICENSE](LICENSE).
