@@ -1,0 +1,413 @@
+/* Koha Yellow Sticky: sticky notes on the staff home page.
+ *
+ * Runs only on the staff home page (body#main_intranet-main). It adds a yellow
+ * "Add a sticky note" button at the bottom of the main menu, and stacks the notes
+ * (up to 10, shared by all staff) in the top right corner. Click a note to bring it up
+ * close; click it again and it dissolves away for good. Esc or a click outside the note
+ * puts it back on the stack instead.
+ */
+(function () {
+  'use strict';
+
+  var SETUP = window.YellowStickySetup || {};
+  var API = SETUP.api || '/api/v1/contrib/yellowsticky/notes';
+  var MAX = SETUP.max || 10;
+  var MAX_LENGTH = SETUP.max_length || 500;
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var notes = [];
+  var board, addButton, toast;
+  var busy = false;
+
+  function start() {
+    if (!document.body || document.body.id !== 'main_intranet-main') return;
+    if (document.getElementById('ys-style')) return;
+
+    var style = document.createElement('style');
+    style.id = 'ys-style';
+    style.textContent = SETUP.css || '';
+    document.head.appendChild(style);
+
+    placeButton();
+    board = el('div', 'ys-board');
+    board.setAttribute('aria-label', 'Sticky notes');
+    board.setAttribute('role', 'region');
+    document.body.appendChild(board);
+    placeBoard();
+    window.addEventListener('resize', placeBoard);
+
+    request('GET', API).then(function (list) {
+      notes = list || [];
+      render();
+    }, function (err) {
+      showToast(err.message);
+    });
+  }
+
+  // ------------------------------------------------------------ talking to Koha
+
+  function request(method, url, body) {
+    var headers = { Accept: 'application/json' };
+    var token = document.querySelector('meta[name="csrf-token"]');
+    if (token) headers['CSRF-TOKEN'] = token.getAttribute('content');
+    if (body) headers['Content-Type'] = 'application/json';
+    return fetch(url, {
+      method: method,
+      credentials: 'same-origin',
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (res) {
+      if (res.status === 204) return null;
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (res.ok) return data;
+        var msg = (data && data.error) ||
+          (res.status === 401 ? 'Your session has ended. Log in again to use sticky notes.' :
+           res.status === 403 ? 'You are not allowed to use sticky notes.' :
+           'Sticky notes are not available right now (' + res.status + ').');
+        var e = new Error(msg);
+        e.status = res.status;
+        e.code = data && data.code;
+        throw e;
+      });
+    }, function () {
+      throw new Error('Koha could not be reached. Try again in a moment.');
+    });
+  }
+
+  // ------------------------------------------------------------ the button on the main menu
+
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f7df3c" stroke="#6b5a00" stroke-width="1.5" ' +
+    'd="M4 3.5h16a.5.5 0 0 1 .5.5v11L15 20.5H4a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/>' +
+    '<path fill="#fff9b8" stroke="#6b5a00" stroke-width="1.5" stroke-linejoin="round" d="M20.5 15H15v5.5"/>' +
+    '<path stroke="#6b5a00" stroke-width="1.5" stroke-linecap="round" d="M8 8.5h8M8 12h5"/></svg>';
+
+  function placeButton() {
+    var row = el('div', 'row ys-add-row');
+    var col = el('div', 'col-sm-12');
+    addButton = el('button', 'ys-add');
+    addButton.type = 'button';
+    addButton.addEventListener('click', openForm);
+    toast = el('span', 'ys-toast');
+    toast.setAttribute('role', 'status');
+    col.appendChild(addButton);
+    col.appendChild(toast);
+    row.appendChild(col);
+
+    // At the bottom of the main menu: just above the Koha version line.
+    var version = document.getElementById('koha_version');
+    var versionRow = version && version.closest('.row');
+    if (versionRow && versionRow.parentNode) {
+      versionRow.parentNode.insertBefore(row, versionRow);
+    } else {
+      var menu = document.querySelector('#container-main .col-sm-9') || document.getElementById('container-main') || document.body;
+      menu.appendChild(row);
+    }
+    updateButton();
+  }
+
+  function updateButton() {
+    var full = notes.length >= MAX;
+    addButton.disabled = full;
+    addButton.innerHTML = ICON + '<span></span>';
+    addButton.lastChild.textContent = full ? 'The board is full (' + MAX + ' notes)' : 'Add a sticky note';
+    addButton.title = full ? 'Read and remove a note to make room for a new one.' : '';
+  }
+
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg || '';
+    clearTimeout(showToast.timer);
+    if (msg) showToast.timer = setTimeout(function () { toast.textContent = ''; }, 8000);
+  }
+
+  // ------------------------------------------------------------ the stack in the corner
+
+  function placeBoard() {
+    // Just below Koha's header, so the notes never hide the menus or the search box.
+    var top = 24;
+    ['header', '#sub-header', '.navbar', '#header_search'].forEach(function (sel) {
+      var h = document.querySelector(sel);
+      if (h) top = Math.max(top, h.getBoundingClientRect().bottom + window.scrollY + 18);
+    });
+    board.style.setProperty('--ys-top', Math.round(Math.min(top, 220)) + 'px');
+  }
+
+  // A tilt of its own for each note, the same every time the page loads.
+  function tilt(id) {
+    var h = Math.imul(id + 1, 2654435761) >>> 0;
+    return ((h % 13) - 6) * 0.6;
+  }
+
+  function render() {
+    board.innerHTML = '';
+    var n = notes.length;
+    notes.forEach(function (note, i) {
+      var depth = n - 1 - i;            // 0 is the newest, on top
+      var b = el('button', 'ys-note ys-paper');
+      b.type = 'button';
+      b.dataset.id = note.id;
+      b.style.setProperty('--ys-dx', (-depth * 5) + 'px');
+      b.style.setProperty('--ys-dy', (depth * 9) + 'px');
+      b.style.setProperty('--ys-r', tilt(note.id) + 'deg');
+      b.style.zIndex = 10 + i;
+      b.setAttribute('aria-label', 'Sticky note' + (note.created_by_name ? ' from ' + note.created_by_name : '') + ': ' + note.body);
+      var t = el('div', 'ys-text');
+      t.textContent = note.body;
+      b.appendChild(t);
+      b.addEventListener('click', function () { openNote(note, b); });
+      board.appendChild(b);
+    });
+    if (n > 1) {
+      var c = el('span', 'ys-count');
+      c.textContent = n;
+      c.title = n + ' notes';
+      board.appendChild(c);
+    }
+    board.style.display = n ? '' : 'none';
+    updateButton();
+  }
+
+  // ------------------------------------------------------------ a note up close
+
+  function openNote(note, small) {
+    if (busy) return;
+    busy = true;
+    var overlay = el('div', 'ys-overlay');
+    var big = el('div', 'ys-big ys-paper ys-open');
+    big.setAttribute('role', 'dialog');
+    big.setAttribute('aria-modal', 'true');
+    big.setAttribute('aria-label', 'Sticky note');
+    big.tabIndex = 0;
+    var text = el('div', 'ys-text');
+    text.textContent = note.body;
+    big.appendChild(text);
+    var by = el('div', 'ys-by');
+    by.textContent = byline(note);
+    big.appendChild(by);
+    var hint = el('div', 'ys-hint');
+    hint.textContent = 'Click the note to peel it off for good. Press Esc or click outside to put it back.';
+    overlay.appendChild(big);
+    overlay.appendChild(hint);
+    document.body.appendChild(overlay);
+
+    var back = function () { closeNote(note, small, overlay, big, onKey); };
+    var onKey = function (e) {
+      if (e.key === 'Escape') back();
+      if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === big) { e.preventDefault(); dissolve(note, small, overlay, big, onKey); }
+    };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) back(); });
+    big.addEventListener('click', function () { dissolve(note, small, overlay, big, onKey); });
+
+    small.classList.add('ys-hidden');
+    fade(overlay, 0, 1, 250);
+    zoom(big, small, false).then(function () { busy = false; big.focus({ preventScroll: true }); });
+  }
+
+  function closeNote(note, small, overlay, big, onKey) {
+    if (busy) return;
+    busy = true;
+    document.removeEventListener('keydown', onKey);
+    fade(overlay, 1, 0, 300);
+    zoom(big, small, true).then(function () {
+      overlay.remove();
+      small.classList.remove('ys-hidden');
+      small.focus({ preventScroll: true });
+      busy = false;
+    });
+  }
+
+  function dissolve(note, small, overlay, big, onKey) {
+    if (busy) return;
+    busy = true;
+    document.removeEventListener('keydown', onKey);
+    var gone = request('DELETE', API + '/' + encodeURIComponent(note.id));
+    var hint = overlay.querySelector('.ys-hint');
+    if (hint) hint.remove();
+
+    flecks(big.getBoundingClientRect());
+    var anim = REDUCED
+      ? animate(big, [{ opacity: 1 }, { opacity: 0 }], 250)
+      : animate(big, [
+          { opacity: 1, filter: getComputedStyle(big).filter, transform: 'scale(1) rotate(0deg)' },
+          { opacity: .7, filter: 'blur(2px) drop-shadow(0 7px 7px rgba(60,50,0,.1))', transform: 'scale(1.04) rotate(1deg)', offset: .35 },
+          { opacity: 0, filter: 'blur(14px)', transform: 'scale(1.12) rotate(3deg)' }
+        ], 750, 'ease-in');
+    fade(overlay, 1, 0, 800);
+
+    Promise.all([anim, gone.catch(function (e) { return e; })]).then(function (r) {
+      overlay.remove();
+      busy = false;
+      if (r[1] instanceof Error) {
+        small.classList.remove('ys-hidden');
+        showToast('The note could not be removed. ' + r[1].message);
+        return;
+      }
+      notes = notes.filter(function (x) { return x.id !== note.id; });
+      render();
+    });
+  }
+
+  function byline(note) {
+    var when = '';
+    if (note.created_on) {
+      var d = new Date(String(note.created_on).replace(' ', 'T'));
+      if (!isNaN(d)) {
+        when = d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      }
+    }
+    var who = note.created_by_name || '';
+    return (who ? '\u2014 ' + who : '') + (who && when ? ', ' : '') + when;
+  }
+
+  // ------------------------------------------------------------ adding a note
+
+  function openForm() {
+    if (busy || notes.length >= MAX) return;
+    busy = true;
+    showToast('');
+    var overlay = el('div', 'ys-overlay');
+    var big = el('form', 'ys-big ys-paper');
+    big.setAttribute('role', 'dialog');
+    big.setAttribute('aria-modal', 'true');
+    big.setAttribute('aria-label', 'Add a sticky note');
+    var area = document.createElement('textarea');
+    area.placeholder = 'Write your note\u2026';
+    area.setAttribute('aria-label', 'Note');
+    area.maxLength = MAX_LENGTH * 2;   // let people paste, then show what is over
+    var error = el('div', 'ys-form-error');
+    error.setAttribute('role', 'alert');
+    var foot = el('div', 'ys-form-foot');
+    var left = el('span', 'ys-left');
+    var cancel = el('button', '');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancel';
+    var save = el('button', 'ys-save');
+    save.type = 'submit';
+    save.textContent = 'Stick it';
+    foot.appendChild(left);
+    foot.appendChild(cancel);
+    foot.appendChild(save);
+    big.appendChild(area);
+    big.appendChild(error);
+    big.appendChild(foot);
+    overlay.appendChild(big);
+    document.body.appendChild(overlay);
+
+    function count() {
+      var len = area.value.trim().length;
+      left.textContent = len > MAX_LENGTH ? (len - MAX_LENGTH) + ' characters too long' : (MAX_LENGTH - len) + ' left';
+      left.classList.toggle('ys-over', len > MAX_LENGTH);
+      save.disabled = !len || len > MAX_LENGTH;
+    }
+    function close() {
+      document.removeEventListener('keydown', onKey);
+      fade(overlay, 1, 0, 200).then(function () { overlay.remove(); addButton.focus(); });
+      busy = false;
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !save.disabled) { e.preventDefault(); submit(); }
+    }
+    function submit() {
+      save.disabled = true;
+      error.textContent = '';
+      request('POST', API, { body: area.value }).then(function (note) {
+        document.removeEventListener('keydown', onKey);
+        notes.push(note);
+        render();
+        var small = board.querySelector('.ys-note[data-id="' + note.id + '"]');
+        small.classList.add('ys-hidden');
+        big.querySelectorAll('textarea, .ys-form-foot, .ys-form-error').forEach(function (n) { n.style.visibility = 'hidden'; });
+        var t = el('div', 'ys-text');
+        t.textContent = note.body;
+        big.insertBefore(t, big.firstChild);
+        area.style.display = 'none';
+        fade(overlay, 1, 0, 450);
+        // The note flies from the form to the corner and sticks.
+        zoom(big, small, true).then(function () {
+          overlay.remove();
+          small.classList.remove('ys-hidden');
+          busy = false;
+          if (!REDUCED) animate(small, [
+            { transform: getComputedStyle(small).transform + ' scale(1.06)' },
+            { transform: getComputedStyle(small).transform }
+          ], 180, 'ease-out');
+        });
+      }, function (e) {
+        error.textContent = e.message;
+        count();
+        if (e.code === 'full') {
+          request('GET', API).then(function (list) { notes = list || []; render(); });
+        }
+      });
+    }
+    area.addEventListener('input', count);
+    big.addEventListener('submit', function (e) { e.preventDefault(); if (!save.disabled) submit(); });
+    cancel.addEventListener('click', close);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', onKey);
+    count();
+    fade(overlay, 0, 1, 200);
+    if (!REDUCED) animate(big, [{ transform: 'translateY(24px) rotate(-2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260, 'ease-out');
+    area.focus();
+  }
+
+  // ------------------------------------------------------------ motion
+
+  // Moves `big` between where it sits and where `small` sits on the stack.
+  // toSmall false: grows from the stack to the middle. true: shrinks back onto the stack.
+  function zoom(big, small, toSmall) {
+    var b = big.getBoundingClientRect();
+    var s = small.getBoundingClientRect();   // the rotated outline: its centre is the note's centre
+    var tx = (s.left + s.width / 2) - (b.left + b.width / 2);
+    var ty = (s.top + s.height / 2) - (b.top + b.height / 2);
+    var sx = small.offsetWidth / big.offsetWidth, sy = small.offsetHeight / big.offsetHeight;
+    var at = 'translate(' + tx + 'px,' + ty + 'px) rotate(' + tilt(+small.dataset.id) + 'deg) scale(' + sx + ',' + sy + ')';
+    if (REDUCED) return animate(big, toSmall ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], 150);
+    var frames = toSmall ? [{ transform: 'none' }, { transform: at }] : [{ transform: at }, { transform: 'none' }];
+    return animate(big, frames, toSmall ? 380 : 420, 'cubic-bezier(.2,.8,.25,1)');
+  }
+
+  // Bits of yellow paper drifting up and away.
+  function flecks(rect) {
+    if (REDUCED) return;
+    for (var i = 0; i < 36; i++) {
+      var f = el('span', 'ys-fleck');
+      var x = rect.left + Math.random() * rect.width;
+      var y = rect.top + Math.random() * rect.height;
+      f.style.left = x + 'px';
+      f.style.top = y + 'px';
+      var size = 4 + Math.random() * 9;
+      f.style.width = f.style.height = size + 'px';
+      document.body.appendChild(f);
+      var dx = (Math.random() - .5) * 160, dy = -60 - Math.random() * 180, spin = (Math.random() - .5) * 540;
+      animate(f, [
+        { transform: 'translate(0,0) rotate(0deg)', opacity: .95 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + spin + 'deg)', opacity: 0 }
+      ], 700 + Math.random() * 600, 'ease-out', Math.random() * 250).then(f.remove.bind(f));
+    }
+  }
+
+  function fade(node, from, to, ms) {
+    return animate(node, [{ opacity: from }, { opacity: to }], REDUCED ? 1 : ms, 'ease');
+  }
+
+  function animate(node, frames, ms, easing, delay) {
+    if (!node.animate) return Promise.resolve();
+    var a = node.animate(frames, { duration: ms, easing: easing || 'ease', delay: delay || 0, fill: 'forwards' });
+    return new Promise(function (done) {
+      a.onfinish = done;
+      a.oncancel = done;
+    });
+  }
+
+  function el(tag, cls) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    return n;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

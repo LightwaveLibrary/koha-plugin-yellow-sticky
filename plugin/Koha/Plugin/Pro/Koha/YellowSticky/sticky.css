@@ -1,0 +1,231 @@
+/* Koha Yellow Sticky. Everything is scoped under .ys- so nothing in Koha's own pages changes. */
+
+:root {
+  --ys-paper: #fff27a;
+  --ys-paper-deep: #f7df3c;
+  --ys-paper-light: #fff9b8;
+  --ys-ink: #3b3510;
+  --ys-hand: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", "Chalkboard SE", cursive;
+}
+
+/* ---------------------------------------------------------------- the button on the main menu */
+
+.ys-add-row { margin-top: 1rem; }
+
+.ys-add {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem 1.1rem .6rem .8rem;
+  border: 1px solid #e3c923;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--ys-paper-light), var(--ys-paper) 55%, var(--ys-paper-deep));
+  color: var(--ys-ink);
+  font-weight: 600;
+  font-size: 1rem;
+  box-shadow: 0 2px 4px rgba(90, 75, 0, .18);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.ys-add:hover, .ys-add:focus-visible { transform: translateY(-1px) rotate(-.6deg); box-shadow: 0 5px 10px rgba(90, 75, 0, .25); }
+.ys-add:focus-visible { outline: 2px solid #8a7400; outline-offset: 2px; }
+.ys-add[disabled] { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+.ys-add svg { width: 1.25em; height: 1.25em; flex: none; }
+
+.ys-toast {
+  display: inline-block;
+  margin-left: .75rem;
+  color: #a12b00;
+  font-size: .9rem;
+}
+
+/* ---------------------------------------------------------------- the paper itself */
+
+.ys-paper {
+  position: relative;
+  box-sizing: border-box;
+  color: var(--ys-ink);
+  font-family: var(--ys-hand);
+  text-align: left;
+  /* The bottom right corner is cut away for the curl to sit in. */
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, .045), rgba(0, 0, 0, 0) 14%),            /* the sticky strip */
+    linear-gradient(170deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 40%),  /* light on the paper */
+    linear-gradient(to top left, transparent var(--ys-curl), var(--ys-paper-deep) var(--ys-curl), var(--ys-paper) 45%);  /* paper, lifting at the curl */
+  filter: drop-shadow(0 1px 1px rgba(60, 50, 0, .25)) drop-shadow(0 7px 7px rgba(60, 50, 0, .22));
+  --ys-curl: 26px;
+}
+/* The curl: the corner of the paper lifting off and folding back. */
+.ys-paper::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--ys-curl) * 1.414);
+  height: calc(var(--ys-curl) * 1.414);
+  background: linear-gradient(to bottom right, var(--ys-paper-light) 0%, var(--ys-paper-deep) 46%, rgba(80, 60, 0, .35) 50%, transparent 51%);
+  border-bottom-right-radius: 40% 60%;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- the stack in the corner */
+
+.ys-board {
+  position: fixed;
+  top: var(--ys-top, 96px);
+  right: 32px;
+  width: 190px;
+  height: 190px;
+  z-index: 1030;
+}
+
+.ys-note {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 16px 16px 26px;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  line-height: 1.3;
+  cursor: zoom-in;
+  transform: translate(var(--ys-dx, 0), var(--ys-dy, 0)) rotate(var(--ys-r, 0deg));
+  transition: transform .25s ease;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.ys-note:hover { transform: translate(var(--ys-dx, 0), var(--ys-dy, 0)) rotate(calc(var(--ys-r, 0deg) * .4)) translateY(-3px); }
+.ys-note:focus-visible { outline: 2px dashed #8a7400; outline-offset: 4px; }
+.ys-note .ys-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ys-note.ys-hidden { visibility: hidden; }
+
+/* How many are on the board, when there is more than one. */
+.ys-count {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #6b5a00;
+  color: #fff;
+  font: 600 12px/22px system-ui, sans-serif;
+  text-align: center;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- a note up close, and the add form */
+
+.ys-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(25, 25, 25, .38);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.ys-big {
+  width: min(460px, 88vw);
+  min-height: min(460px, 88vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  padding: 34px 34px 46px;
+  font-size: 23px;
+  line-height: 1.4;
+  --ys-curl: 48px;
+  transform-origin: center;
+}
+.ys-big .ys-text {
+  flex: 1;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ys-big .ys-by {
+  margin-top: 18px;
+  font-size: 15px;
+  opacity: .75;
+}
+.ys-big.ys-open { cursor: pointer; }
+.ys-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  text-align: center;
+  color: #fff;
+  font: 14px system-ui, sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+  pointer-events: none;
+}
+
+.ys-big textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 240px;
+  border: 0;
+  padding: 0;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.ys-form-foot {
+  display: flex;
+  margin-right: 34px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font: 14px system-ui, sans-serif;
+}
+.ys-form-foot .ys-left { margin-right: auto; opacity: .7; }
+.ys-form-foot .ys-left.ys-over { color: #a12b00; opacity: 1; }
+.ys-form-foot button {
+  border: 1px solid rgba(80, 60, 0, .35);
+  border-radius: 4px;
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, .55);
+  color: var(--ys-ink);
+  font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+}
+.ys-form-foot button.ys-save { background: #6b5a00; border-color: #6b5a00; color: #fff; }
+.ys-form-foot button[disabled] { opacity: .5; cursor: not-allowed; }
+.ys-form-error { color: #a12b00; font: 14px system-ui, sans-serif; margin-top: 8px; }
+
+/* Flecks of paper the note dissolves into. */
+.ys-fleck {
+  position: fixed;
+  z-index: 1070;
+  width: 9px;
+  height: 9px;
+  background: var(--ys-paper);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .ys-board { width: 130px; height: 130px; right: 16px; }
+  .ys-note { font-size: 13px; padding: 10px 10px 18px; --ys-curl: 18px; }
+  .ys-note .ys-text { -webkit-line-clamp: 5; }
+}
+
+@media print {
+  .ys-board, .ys-overlay, .ys-add-row { display: none !important; }
+}

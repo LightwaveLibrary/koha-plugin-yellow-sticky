@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koha Yellow Sticky demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: #f3f4f4; color: #222; }
+  header { background: #1f2a20; color: #fff; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
+  header b { color: #6bc048; font-size: 18px; }
+  header span { opacity: .8; font-size: 14px; }
+  #sub-header { background: #fff; border-bottom: 1px solid #ddd; padding: 14px 24px; }
+  #sub-header input { width: 420px; max-width: 60vw; padding: 7px 10px; border: 1px solid #bbb; border-radius: 4px; }
+  .demo-banner { background: #fff8d6; border-bottom: 1px solid #ecd97a; padding: 8px 24px; font-size: 13px; }
+  .demo-banner button { margin-left: 8px; font-size: 12px; }
+  #container-main { padding: 20px 24px; }
+  .row { display: flex; flex-wrap: wrap; gap: 0; }
+  .col-sm-3 { width: 25%; padding-right: 20px; }
+  .col-sm-9 { width: 50%; }
+  .col-sm-6 { width: 50%; padding-right: 12px; }
+  .col-sm-12 { width: 100%; }
+  .page-section { background: #fff; border-radius: 6px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .page-section h3 { margin: 0 0 8px; font-size: 16px; }
+  ul.biglinks-list { list-style: none; margin: 0; padding: 0; }
+  ul.biglinks-list li a { display: block; padding: 12px 6px; border-bottom: 1px solid #e3e3e3; color: #2b6a1d; font-size: 17px; text-decoration: none; }
+  ul.biglinks-list li a:hover { background: #fff; }
+  #koha_version { margin-top: 20px; font-size: 13px; color: #666; }
+  @media (max-width: 900px) { .col-sm-3, .col-sm-9, .col-sm-6 { width: 100%; padding: 0; } }
+</style>
+</head>
+<body id="main_intranet-main" class="intranet-main">
+<header><b>Koha</b><span>Circulation</span><span>Patrons</span><span>Search</span><span>Cart</span><span style="margin-left:auto">Centerville Library · demo user</span></header>
+<div id="sub-header"><input placeholder="Check out: enter patron card number or partial name"></div>
+<div class="demo-banner">Demo: a stand-in for the Koha staff home page. Notes are kept only in this browser.
+  <button type="button" onclick="localStorage.removeItem('ys-demo-notes'); location.reload()">Start over</button>
+  <button type="button" onclick="ysDemoFill()">Fill the board</button></div>
+<div id="container-main">
+  <div class="row">
+    <div class="col-sm-3">
+      <div class="page-section"><h3>News</h3><p>Holiday hours: the library closes at 2 PM on December 24.</p></div>
+    </div>
+    <div class="col-sm-9">
+      <div class="row">
+        <div class="col-sm-6"><ul class="biglinks-list">
+          <li><a href="#">Circulation</a></li><li><a href="#">Patrons</a></li><li><a href="#">Advanced search</a></li>
+          <li><a href="#">Lists</a></li><li><a href="#">Cataloging</a></li>
+        </ul></div>
+        <div class="col-sm-6"><ul class="biglinks-list">
+          <li><a href="#">Serials</a></li><li><a href="#">Acquisitions</a></li><li><a href="#">Reports</a></li>
+          <li><a href="#">Tools</a></li><li><a href="#">Koha administration</a></li>
+        </ul></div>
+      </div>
+      <div class="row"><div class="col-sm-12"><div id="koha_version"><a href="#">Koha 24.05.06</a></div></div></div>
+    </div>
+  </div>
+</div>
+<script>
+// A pretend Koha REST API for the plugin's endpoints, kept in localStorage.
+(function () {
+  var KEY = 'ys-demo-notes';
+  var load = function () { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+  var save = function (n) { localStorage.setItem(KEY, JSON.stringify(n)); };
+  var now = function () { var d = new Date(); var p = function (x) { return String(x).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':00'; };
+  if (!load()) save([
+    { id: 1, body: 'Book drop key is in the top drawer of the circ desk.', created_on: now(), created_by_name: 'Maria Lopez' },
+    { id: 2, body: 'Storytime moved to the community room this Saturday!\n\nSet up chairs by 9:30.', created_on: now(), created_by_name: 'Sam Patel' }
+  ]);
+  var json = function (status, body) { return Promise.resolve(new Response(body == null ? null : JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } })); };
+  window.ysDemoFill = function () {
+    var n = load(); var id = n.reduce(function (m, x) { return Math.max(m, x.id); }, 0);
+    var lines = ['Call the plumber about the staff sink.', 'Printer 2 is out of toner.', 'ILL from Riverside arrived: shelf H.', 'Remember: board meeting Tuesday 6 PM.', 'New hire starts Monday, give her a tour!', 'Lost & found: blue umbrella.', 'Order more library card stock.', 'Holds shelf needs weeding.'];
+    while (n.length < 10) n.push({ id: ++id, body: lines[n.length % lines.length], created_on: now(), created_by_name: 'Demo User' });
+    save(n); location.reload();
+  };
+  var real = window.fetch;
+  window.fetch = function (url, opt) {
+    opt = opt || {};
+    var m = String(url).match(/\/api\/v1\/contrib\/yellowsticky\/notes(?:\/(\d+))?$/);
+    if (!m) return real.apply(this, arguments);
+    var notes = load(), method = (opt.method || 'GET').toUpperCase();
+    if (method === 'GET') return json(200, notes);
+    if (method === 'DELETE') { save(notes.filter(function (n) { return n.id !== +m[1]; })); return json(204); }
+    var body = String(JSON.parse(opt.body).body || '').trim();
+    if (!body) return json(400, { error: 'The note is empty.', code: 'empty' });
+    if (body.length > 500) return json(400, { error: 'A note can be at most 500 characters.', code: 'too_long' });
+    if (notes.length >= 10) return json(409, { error: 'There are already 10 notes. Read and remove one first.', code: 'full' });
+    var note = { id: notes.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1, body: body, created_on: now(), created_by_name: 'Demo User' };
+    notes.push(note); save(notes);
+    return json(201, note);
+  };
+})();
+</script>
+<script>
+window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,"max_length":500,"css":"/* Koha Yellow Sticky. Everything is scoped under .ys- so nothing in Koha's own pages changes. */\n\n:root {\n  --ys-paper: #fff27a;\n  --ys-paper-deep: #f7df3c;\n  --ys-paper-light: #fff9b8;\n  --ys-ink: #3b3510;\n  --ys-hand: \"Segoe Print\", \"Bradley Hand\", \"Marker Felt\", \"Comic Sans MS\", \"Chalkboard SE\", cursive;\n}\n\n/* ---------------------------------------------------------------- the button on the main menu */\n\n.ys-add-row { margin-top: 1rem; }\n\n.ys-add {\n  display: inline-flex;\n  align-items: center;\n  gap: .55rem;\n  padding: .6rem 1.1rem .6rem .8rem;\n  border: 1px solid #e3c923;\n  border-radius: 4px;\n  background: linear-gradient(180deg, var(--ys-paper-light), var(--ys-paper) 55%, var(--ys-paper-deep));\n  color: var(--ys-ink);\n  font-weight: 600;\n  font-size: 1rem;\n  box-shadow: 0 2px 4px rgba(90, 75, 0, .18);\n  cursor: pointer;\n  transition: transform .15s ease, box-shadow .15s ease;\n}\n.ys-add:hover, .ys-add:focus-visible { transform: translateY(-1px) rotate(-.6deg); box-shadow: 0 5px 10px rgba(90, 75, 0, .25); }\n.ys-add:focus-visible { outline: 2px solid #8a7400; outline-offset: 2px; }\n.ys-add[disabled] { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }\n.ys-add svg { width: 1.25em; height: 1.25em; flex: none; }\n\n.ys-toast {\n  display: inline-block;\n  margin-left: .75rem;\n  color: #a12b00;\n  font-size: .9rem;\n}\n\n/* ---------------------------------------------------------------- the paper itself */\n\n.ys-paper {\n  position: relative;\n  box-sizing: border-box;\n  color: var(--ys-ink);\n  font-family: var(--ys-hand);\n  text-align: left;\n  /* The bottom right corner is cut away for the curl to sit in. */\n  background-image:\n    linear-gradient(180deg, rgba(0, 0, 0, .045), rgba(0, 0, 0, 0) 14%),            /* the sticky strip */\n    linear-gradient(170deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 40%),  /* light on the paper */\n    linear-gradient(to top left, transparent var(--ys-curl), var(--ys-paper-deep) var(--ys-curl), var(--ys-paper) 45%);  /* paper, lifting at the curl */\n  filter: drop-shadow(0 1px 1px rgba(60, 50, 0, .25)) drop-shadow(0 7px 7px rgba(60, 50, 0, .22));\n  --ys-curl: 26px;\n}\n/* The curl: the corner of the paper lifting off and folding back. */\n.ys-paper::after {\n  content: \"\";\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: calc(var(--ys-curl) * 1.414);\n  height: calc(var(--ys-curl) * 1.414);\n  background: linear-gradient(to bottom right, var(--ys-paper-light) 0%, var(--ys-paper-deep) 46%, rgba(80, 60, 0, .35) 50%, transparent 51%);\n  border-bottom-right-radius: 40% 60%;\n  pointer-events: none;\n}\n\n/* ---------------------------------------------------------------- the stack in the corner */\n\n.ys-board {\n  position: fixed;\n  top: var(--ys-top, 96px);\n  right: 32px;\n  width: 190px;\n  height: 190px;\n  z-index: 1030;\n}\n\n.ys-note {\n  position: absolute;\n  inset: 0;\n  margin: 0;\n  padding: 16px 16px 26px;\n  border: 0;\n  width: 100%;\n  height: 100%;\n  font-size: 16px;\n  line-height: 1.3;\n  cursor: zoom-in;\n  transform: translate(var(--ys-dx, 0), var(--ys-dy, 0)) rotate(var(--ys-r, 0deg));\n  transition: transform .25s ease;\n  appearance: none;\n  -webkit-appearance: none;\n}\n.ys-note:hover { transform: translate(var(--ys-dx, 0), var(--ys-dy, 0)) rotate(calc(var(--ys-r, 0deg) * .4)) translateY(-3px); }\n.ys-note:focus-visible { outline: 2px dashed #8a7400; outline-offset: 4px; }\n.ys-note .ys-text {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 6;\n  overflow: hidden;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.ys-note.ys-hidden { visibility: hidden; }\n\n/* How many are on the board, when there is more than one. */\n.ys-count {\n  position: absolute;\n  top: -9px;\n  right: -9px;\n  min-width: 22px;\n  height: 22px;\n  padding: 0 6px;\n  border-radius: 11px;\n  background: #6b5a00;\n  color: #fff;\n  font: 600 12px/22px system-ui, sans-serif;\n  text-align: center;\n  z-index: 20;\n  pointer-events: none;\n}\n\n/* ---------------------------------------------------------------- a note up close, and the add form */\n\n.ys-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 1060;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(25, 25, 25, .38);\n  -webkit-backdrop-filter: blur(2px);\n  backdrop-filter: blur(2px);\n}\n\n.ys-big {\n  width: min(460px, 88vw);\n  min-height: min(460px, 88vw);\n  max-height: 86vh;\n  display: flex;\n  flex-direction: column;\n  padding: 34px 34px 46px;\n  font-size: 23px;\n  line-height: 1.4;\n  --ys-curl: 48px;\n  transform-origin: center;\n}\n.ys-big .ys-text {\n  flex: 1;\n  overflow: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.ys-big .ys-by {\n  margin-top: 18px;\n  font-size: 15px;\n  opacity: .75;\n}\n.ys-big.ys-open { cursor: pointer; }\n.ys-hint {\n  position: fixed;\n  left: 0;\n  right: 0;\n  bottom: 22px;\n  text-align: center;\n  color: #fff;\n  font: 14px system-ui, sans-serif;\n  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);\n  pointer-events: none;\n}\n\n.ys-big textarea {\n  flex: 1;\n  width: 100%;\n  min-height: 240px;\n  border: 0;\n  padding: 0;\n  resize: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  outline: none;\n}\n.ys-form-foot {\n  display: flex;\n  margin-right: 34px;\n  align-items: center;\n  gap: 10px;\n  margin-top: 14px;\n  font: 14px system-ui, sans-serif;\n}\n.ys-form-foot .ys-left { margin-right: auto; opacity: .7; }\n.ys-form-foot .ys-left.ys-over { color: #a12b00; opacity: 1; }\n.ys-form-foot button {\n  border: 1px solid rgba(80, 60, 0, .35);\n  border-radius: 4px;\n  padding: 6px 14px;\n  background: rgba(255, 255, 255, .55);\n  color: var(--ys-ink);\n  font: 600 14px system-ui, sans-serif;\n  cursor: pointer;\n}\n.ys-form-foot button.ys-save { background: #6b5a00; border-color: #6b5a00; color: #fff; }\n.ys-form-foot button[disabled] { opacity: .5; cursor: not-allowed; }\n.ys-form-error { color: #a12b00; font: 14px system-ui, sans-serif; margin-top: 8px; }\n\n/* Flecks of paper the note dissolves into. */\n.ys-fleck {\n  position: fixed;\n  z-index: 1070;\n  width: 9px;\n  height: 9px;\n  background: var(--ys-paper);\n  pointer-events: none;\n}\n\n@media (max-width: 767px) {\n  .ys-board { width: 130px; height: 130px; right: 16px; }\n  .ys-note { font-size: 13px; padding: 10px 10px 18px; --ys-curl: 18px; }\n  .ys-note .ys-text { -webkit-line-clamp: 5; }\n}\n\n@media print {\n  .ys-board, .ys-overlay, .ys-add-row { display: none !important; }\n}\n"};
+/* Koha Yellow Sticky: sticky notes on the staff home page.
+ *
+ * Runs only on the staff home page (body#main_intranet-main). It adds a yellow
+ * "Add a sticky note" button at the bottom of the main menu, and stacks the notes
+ * (up to 10, shared by all staff) in the top right corner. Click a note to bring it up
+ * close; click it again and it dissolves away for good. Esc or a click outside the note
+ * puts it back on the stack instead.
+ */
+(function () {
+  'use strict';
+
+  var SETUP = window.YellowStickySetup || {};
+  var API = SETUP.api || '/api/v1/contrib/yellowsticky/notes';
+  var MAX = SETUP.max || 10;
+  var MAX_LENGTH = SETUP.max_length || 500;
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var notes = [];
+  var board, addButton, toast;
+  var busy = false;
+
+  function start() {
+    if (!document.body || document.body.id !== 'main_intranet-main') return;
+    if (document.getElementById('ys-style')) return;
+
+    var style = document.createElement('style');
+    style.id = 'ys-style';
+    style.textContent = SETUP.css || '';
+    document.head.appendChild(style);
+
+    placeButton();
+    board = el('div', 'ys-board');
+    board.setAttribute('aria-label', 'Sticky notes');
+    board.setAttribute('role', 'region');
+    document.body.appendChild(board);
+    placeBoard();
+    window.addEventListener('resize', placeBoard);
+
+    request('GET', API).then(function (list) {
+      notes = list || [];
+      render();
+    }, function (err) {
+      showToast(err.message);
+    });
+  }
+
+  // ------------------------------------------------------------ talking to Koha
+
+  function request(method, url, body) {
+    var headers = { Accept: 'application/json' };
+    var token = document.querySelector('meta[name="csrf-token"]');
+    if (token) headers['CSRF-TOKEN'] = token.getAttribute('content');
+    if (body) headers['Content-Type'] = 'application/json';
+    return fetch(url, {
+      method: method,
+      credentials: 'same-origin',
+      headers: headers,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (res) {
+      if (res.status === 204) return null;
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (res.ok) return data;
+        var msg = (data && data.error) ||
+          (res.status === 401 ? 'Your session has ended. Log in again to use sticky notes.' :
+           res.status === 403 ? 'You are not allowed to use sticky notes.' :
+           'Sticky notes are not available right now (' + res.status + ').');
+        var e = new Error(msg);
+        e.status = res.status;
+        e.code = data && data.code;
+        throw e;
+      });
+    }, function () {
+      throw new Error('Koha could not be reached. Try again in a moment.');
+    });
+  }
+
+  // ------------------------------------------------------------ the button on the main menu
+
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f7df3c" stroke="#6b5a00" stroke-width="1.5" ' +
+    'd="M4 3.5h16a.5.5 0 0 1 .5.5v11L15 20.5H4a.5.5 0 0 1-.5-.5V4a.5.5 0 0 1 .5-.5z"/>' +
+    '<path fill="#fff9b8" stroke="#6b5a00" stroke-width="1.5" stroke-linejoin="round" d="M20.5 15H15v5.5"/>' +
+    '<path stroke="#6b5a00" stroke-width="1.5" stroke-linecap="round" d="M8 8.5h8M8 12h5"/></svg>';
+
+  function placeButton() {
+    var row = el('div', 'row ys-add-row');
+    var col = el('div', 'col-sm-12');
+    addButton = el('button', 'ys-add');
+    addButton.type = 'button';
+    addButton.addEventListener('click', openForm);
+    toast = el('span', 'ys-toast');
+    toast.setAttribute('role', 'status');
+    col.appendChild(addButton);
+    col.appendChild(toast);
+    row.appendChild(col);
+
+    // At the bottom of the main menu: just above the Koha version line.
+    var version = document.getElementById('koha_version');
+    var versionRow = version && version.closest('.row');
+    if (versionRow && versionRow.parentNode) {
+      versionRow.parentNode.insertBefore(row, versionRow);
+    } else {
+      var menu = document.querySelector('#container-main .col-sm-9') || document.getElementById('container-main') || document.body;
+      menu.appendChild(row);
+    }
+    updateButton();
+  }
+
+  function updateButton() {
+    var full = notes.length >= MAX;
+    addButton.disabled = full;
+    addButton.innerHTML = ICON + '<span></span>';
+    addButton.lastChild.textContent = full ? 'The board is full (' + MAX + ' notes)' : 'Add a sticky note';
+    addButton.title = full ? 'Read and remove a note to make room for a new one.' : '';
+  }
+
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg || '';
+    clearTimeout(showToast.timer);
+    if (msg) showToast.timer = setTimeout(function () { toast.textContent = ''; }, 8000);
+  }
+
+  // ------------------------------------------------------------ the stack in the corner
+
+  function placeBoard() {
+    // Just below Koha's header, so the notes never hide the menus or the search box.
+    var top = 24;
+    ['header', '#sub-header', '.navbar', '#header_search'].forEach(function (sel) {
+      var h = document.querySelector(sel);
+      if (h) top = Math.max(top, h.getBoundingClientRect().bottom + window.scrollY + 18);
+    });
+    board.style.setProperty('--ys-top', Math.round(Math.min(top, 220)) + 'px');
+  }
+
+  // A tilt of its own for each note, the same every time the page loads.
+  function tilt(id) {
+    var h = Math.imul(id + 1, 2654435761) >>> 0;
+    return ((h % 13) - 6) * 0.6;
+  }
+
+  function render() {
+    board.innerHTML = '';
+    var n = notes.length;
+    notes.forEach(function (note, i) {
+      var depth = n - 1 - i;            // 0 is the newest, on top
+      var b = el('button', 'ys-note ys-paper');
+      b.type = 'button';
+      b.dataset.id = note.id;
+      b.style.setProperty('--ys-dx', (-depth * 5) + 'px');
+      b.style.setProperty('--ys-dy', (depth * 9) + 'px');
+      b.style.setProperty('--ys-r', tilt(note.id) + 'deg');
+      b.style.zIndex = 10 + i;
+      b.setAttribute('aria-label', 'Sticky note' + (note.created_by_name ? ' from ' + note.created_by_name : '') + ': ' + note.body);
+      var t = el('div', 'ys-text');
+      t.textContent = note.body;
+      b.appendChild(t);
+      b.addEventListener('click', function () { openNote(note, b); });
+      board.appendChild(b);
+    });
+    if (n > 1) {
+      var c = el('span', 'ys-count');
+      c.textContent = n;
+      c.title = n + ' notes';
+      board.appendChild(c);
+    }
+    board.style.display = n ? '' : 'none';
+    updateButton();
+  }
+
+  // ------------------------------------------------------------ a note up close
+
+  function openNote(note, small) {
+    if (busy) return;
+    busy = true;
+    var overlay = el('div', 'ys-overlay');
+    var big = el('div', 'ys-big ys-paper ys-open');
+    big.setAttribute('role', 'dialog');
+    big.setAttribute('aria-modal', 'true');
+    big.setAttribute('aria-label', 'Sticky note');
+    big.tabIndex = 0;
+    var text = el('div', 'ys-text');
+    text.textContent = note.body;
+    big.appendChild(text);
+    var by = el('div', 'ys-by');
+    by.textContent = byline(note);
+    big.appendChild(by);
+    var hint = el('div', 'ys-hint');
+    hint.textContent = 'Click the note to peel it off for good. Press Esc or click outside to put it back.';
+    overlay.appendChild(big);
+    overlay.appendChild(hint);
+    document.body.appendChild(overlay);
+
+    var back = function () { closeNote(note, small, overlay, big, onKey); };
+    var onKey = function (e) {
+      if (e.key === 'Escape') back();
+      if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === big) { e.preventDefault(); dissolve(note, small, overlay, big, onKey); }
+    };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) back(); });
+    big.addEventListener('click', function () { dissolve(note, small, overlay, big, onKey); });
+
+    small.classList.add('ys-hidden');
+    fade(overlay, 0, 1, 250);
+    zoom(big, small, false).then(function () { busy = false; big.focus({ preventScroll: true }); });
+  }
+
+  function closeNote(note, small, overlay, big, onKey) {
+    if (busy) return;
+    busy = true;
+    document.removeEventListener('keydown', onKey);
+    fade(overlay, 1, 0, 300);
+    zoom(big, small, true).then(function () {
+      overlay.remove();
+      small.classList.remove('ys-hidden');
+      small.focus({ preventScroll: true });
+      busy = false;
+    });
+  }
+
+  function dissolve(note, small, overlay, big, onKey) {
+    if (busy) return;
+    busy = true;
+    document.removeEventListener('keydown', onKey);
+    var gone = request('DELETE', API + '/' + encodeURIComponent(note.id));
+    var hint = overlay.querySelector('.ys-hint');
+    if (hint) hint.remove();
+
+    flecks(big.getBoundingClientRect());
+    var anim = REDUCED
+      ? animate(big, [{ opacity: 1 }, { opacity: 0 }], 250)
+      : animate(big, [
+          { opacity: 1, filter: getComputedStyle(big).filter, transform: 'scale(1) rotate(0deg)' },
+          { opacity: .7, filter: 'blur(2px) drop-shadow(0 7px 7px rgba(60,50,0,.1))', transform: 'scale(1.04) rotate(1deg)', offset: .35 },
+          { opacity: 0, filter: 'blur(14px)', transform: 'scale(1.12) rotate(3deg)' }
+        ], 750, 'ease-in');
+    fade(overlay, 1, 0, 800);
+
+    Promise.all([anim, gone.catch(function (e) { return e; })]).then(function (r) {
+      overlay.remove();
+      busy = false;
+      if (r[1] instanceof Error) {
+        small.classList.remove('ys-hidden');
+        showToast('The note could not be removed. ' + r[1].message);
+        return;
+      }
+      notes = notes.filter(function (x) { return x.id !== note.id; });
+      render();
+    });
+  }
+
+  function byline(note) {
+    var when = '';
+    if (note.created_on) {
+      var d = new Date(String(note.created_on).replace(' ', 'T'));
+      if (!isNaN(d)) {
+        when = d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      }
+    }
+    var who = note.created_by_name || '';
+    return (who ? '\u2014 ' + who : '') + (who && when ? ', ' : '') + when;
+  }
+
+  // ------------------------------------------------------------ adding a note
+
+  function openForm() {
+    if (busy || notes.length >= MAX) return;
+    busy = true;
+    showToast('');
+    var overlay = el('div', 'ys-overlay');
+    var big = el('form', 'ys-big ys-paper');
+    big.setAttribute('role', 'dialog');
+    big.setAttribute('aria-modal', 'true');
+    big.setAttribute('aria-label', 'Add a sticky note');
+    var area = document.createElement('textarea');
+    area.placeholder = 'Write your note\u2026';
+    area.setAttribute('aria-label', 'Note');
+    area.maxLength = MAX_LENGTH * 2;   // let people paste, then show what is over
+    var error = el('div', 'ys-form-error');
+    error.setAttribute('role', 'alert');
+    var foot = el('div', 'ys-form-foot');
+    var left = el('span', 'ys-left');
+    var cancel = el('button', '');
+    cancel.type = 'button';
+    cancel.textContent = 'Cancel';
+    var save = el('button', 'ys-save');
+    save.type = 'submit';
+    save.textContent = 'Stick it';
+    foot.appendChild(left);
+    foot.appendChild(cancel);
+    foot.appendChild(save);
+    big.appendChild(area);
+    big.appendChild(error);
+    big.appendChild(foot);
+    overlay.appendChild(big);
+    document.body.appendChild(overlay);
+
+    function count() {
+      var len = area.value.trim().length;
+      left.textContent = len > MAX_LENGTH ? (len - MAX_LENGTH) + ' characters too long' : (MAX_LENGTH - len) + ' left';
+      left.classList.toggle('ys-over', len > MAX_LENGTH);
+      save.disabled = !len || len > MAX_LENGTH;
+    }
+    function close() {
+      document.removeEventListener('keydown', onKey);
+      fade(overlay, 1, 0, 200).then(function () { overlay.remove(); addButton.focus(); });
+      busy = false;
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !save.disabled) { e.preventDefault(); submit(); }
+    }
+    function submit() {
+      save.disabled = true;
+      error.textContent = '';
+      request('POST', API, { body: area.value }).then(function (note) {
+        document.removeEventListener('keydown', onKey);
+        notes.push(note);
+        render();
+        var small = board.querySelector('.ys-note[data-id="' + note.id + '"]');
+        small.classList.add('ys-hidden');
+        big.querySelectorAll('textarea, .ys-form-foot, .ys-form-error').forEach(function (n) { n.style.visibility = 'hidden'; });
+        var t = el('div', 'ys-text');
+        t.textContent = note.body;
+        big.insertBefore(t, big.firstChild);
+        area.style.display = 'none';
+        fade(overlay, 1, 0, 450);
+        // The note flies from the form to the corner and sticks.
+        zoom(big, small, true).then(function () {
+          overlay.remove();
+          small.classList.remove('ys-hidden');
+          busy = false;
+          if (!REDUCED) animate(small, [
+            { transform: getComputedStyle(small).transform + ' scale(1.06)' },
+            { transform: getComputedStyle(small).transform }
+          ], 180, 'ease-out');
+        });
+      }, function (e) {
+        error.textContent = e.message;
+        count();
+        if (e.code === 'full') {
+          request('GET', API).then(function (list) { notes = list || []; render(); });
+        }
+      });
+    }
+    area.addEventListener('input', count);
+    big.addEventListener('submit', function (e) { e.preventDefault(); if (!save.disabled) submit(); });
+    cancel.addEventListener('click', close);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', onKey);
+    count();
+    fade(overlay, 0, 1, 200);
+    if (!REDUCED) animate(big, [{ transform: 'translateY(24px) rotate(-2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260, 'ease-out');
+    area.focus();
+  }
+
+  // ------------------------------------------------------------ motion
+
+  // Moves `big` between where it sits and where `small` sits on the stack.
+  // toSmall false: grows from the stack to the middle. true: shrinks back onto the stack.
+  function zoom(big, small, toSmall) {
+    var b = big.getBoundingClientRect();
+    var s = small.getBoundingClientRect();   // the rotated outline: its centre is the note's centre
+    var tx = (s.left + s.width / 2) - (b.left + b.width / 2);
+    var ty = (s.top + s.height / 2) - (b.top + b.height / 2);
+    var sx = small.offsetWidth / big.offsetWidth, sy = small.offsetHeight / big.offsetHeight;
+    var at = 'translate(' + tx + 'px,' + ty + 'px) rotate(' + tilt(+small.dataset.id) + 'deg) scale(' + sx + ',' + sy + ')';
+    if (REDUCED) return animate(big, toSmall ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], 150);
+    var frames = toSmall ? [{ transform: 'none' }, { transform: at }] : [{ transform: at }, { transform: 'none' }];
+    return animate(big, frames, toSmall ? 380 : 420, 'cubic-bezier(.2,.8,.25,1)');
+  }
+
+  // Bits of yellow paper drifting up and away.
+  function flecks(rect) {
+    if (REDUCED) return;
+    for (var i = 0; i < 36; i++) {
+      var f = el('span', 'ys-fleck');
+      var x = rect.left + Math.random() * rect.width;
+      var y = rect.top + Math.random() * rect.height;
+      f.style.left = x + 'px';
+      f.style.top = y + 'px';
+      var size = 4 + Math.random() * 9;
+      f.style.width = f.style.height = size + 'px';
+      document.body.appendChild(f);
+      var dx = (Math.random() - .5) * 160, dy = -60 - Math.random() * 180, spin = (Math.random() - .5) * 540;
+      animate(f, [
+        { transform: 'translate(0,0) rotate(0deg)', opacity: .95 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + spin + 'deg)', opacity: 0 }
+      ], 700 + Math.random() * 600, 'ease-out', Math.random() * 250).then(f.remove.bind(f));
+    }
+  }
+
+  function fade(node, from, to, ms) {
+    return animate(node, [{ opacity: from }, { opacity: to }], REDUCED ? 1 : ms, 'ease');
+  }
+
+  function animate(node, frames, ms, easing, delay) {
+    if (!node.animate) return Promise.resolve();
+    var a = node.animate(frames, { duration: ms, easing: easing || 'ease', delay: delay || 0, fill: 'forwards' });
+    return new Promise(function (done) {
+      a.onfinish = done;
+      a.oncancel = done;
+    });
+  }
+
+  function el(tag, cls) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    return n;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+
+</script>
+</body>
+</html>

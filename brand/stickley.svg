@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 240" role="img" aria-label="Stickley, the Koha Yellow Sticky mascot">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff59a"/>
+      <stop offset=".55" stop-color="#ffe94d"/>
+      <stop offset="1" stop-color="#f5d724"/>
+    </linearGradient>
+    <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffbd0"/>
+      <stop offset="1" stop-color="#f2d22a"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-4 120 120)">
+    <!-- shadow -->
+    <path d="M40 46 H200 V172 L166 206 H40 Z" fill="#6b5a00" opacity=".18" transform="translate(5 8)"/>
+    <!-- waving arm (behind the paper) -->
+    <path d="M40 120 C22 112 16 96 20 80" fill="none" stroke="#3b3510" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="20" cy="76" r="9" fill="#ffe94d" stroke="#3b3510" stroke-width="5"/>
+    <!-- arm holding a pencil -->
+    <path d="M200 132 C214 136 222 144 226 154" fill="none" stroke="#3b3510" stroke-width="7" stroke-linecap="round"/>
+    <g transform="rotate(18 230 150)">
+      <rect x="223" y="104" width="15" height="48" rx="2" fill="#ff8a3d" stroke="#3b3510" stroke-width="4"/>
+      <rect x="223" y="94" width="15" height="11" rx="3" fill="#ff9bb0" stroke="#3b3510" stroke-width="4"/>
+      <path d="M223 152 L230.5 168 L238 152 Z" fill="#f6d7a7" stroke="#3b3510" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M228 163 L230.5 168 L233 163 Z" fill="#3b3510"/>
+    </g>
+    <circle cx="227" cy="154" r="9" fill="#ffe94d" stroke="#3b3510" stroke-width="5"/>
+    <!-- the note -->
+    <path d="M40 40 H200 V172 L166 206 H40 Z" fill="url(#paper)" stroke="#3b3510" stroke-width="6" stroke-linejoin="round"/>
+    <!-- sticky strip -->
+    <path d="M43 43 H197 V66 H43 Z" fill="#e8c81c" opacity=".35"/>
+    <!-- the curl -->
+    <path d="M200 172 L166 206 C168 190 172 178 200 172 Z" fill="url(#curl)" stroke="#3b3510" stroke-width="6" stroke-linejoin="round"/>
+    <!-- face -->
+    <ellipse cx="94" cy="112" rx="13" ry="17" fill="#3b3510"/>
+    <ellipse cx="148" cy="112" rx="13" ry="17" fill="#3b3510"/>
+    <circle cx="98" cy="105" r="5" fill="#fff"/>
+    <circle cx="152" cy="105" r="5" fill="#fff"/>
+    <ellipse cx="74" cy="142" rx="12" ry="7" fill="#ff8a7a" opacity=".55"/>
+    <ellipse cx="168" cy="142" rx="12" ry="7" fill="#ff8a7a" opacity=".55"/>
+    <path d="M104 144 Q121 162 138 144" fill="none" stroke="#3b3510" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koha Yellow Sticky demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: #f3f4f4; color: #222; }
+  header { background: #1f2a20; color: #fff; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
+  header b { color: #6bc048; font-size: 18px; }
+  header span { opacity: .8; font-size: 14px; }
+  #sub-header { background: #fff; border-bottom: 1px solid #ddd; padding: 14px 24px; }
+  #sub-header input { width: 420px; max-width: 60vw; padding: 7px 10px; border: 1px solid #bbb; border-radius: 4px; }
+  .demo-banner { background: #fff8d6; border-bottom: 1px solid #ecd97a; padding: 8px 24px; font-size: 13px; }
+  .demo-banner button { margin-left: 8px; font-size: 12px; }
+  #container-main { padding: 20px 24px; }
+  .row { display: flex; flex-wrap: wrap; gap: 0; }
+  .col-sm-3 { width: 25%; padding-right: 20px; }
+  .col-sm-9 { width: 50%; }
+  .col-sm-6 { width: 50%; padding-right: 12px; }
+  .col-sm-12 { width: 100%; }
+  .page-section { background: #fff; border-radius: 6px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .page-section h3 { margin: 0 0 8px; font-size: 16px; }
+  ul.biglinks-list { list-style: none; margin: 0; padding: 0; }
+  ul.biglinks-list li a { display: block; padding: 12px 6px; border-bottom: 1px solid #e3e3e3; color: #2b6a1d; font-size: 17px; text-decoration: none; }
+  ul.biglinks-list li a:hover { background: #fff; }
+  #koha_version { margin-top: 20px; font-size: 13px; color: #666; }
+  @media (max-width: 900px) { .col-sm-3, .col-sm-9, .col-sm-6 { width: 100%; padding: 0; } }
+</style>
+</head>
+<body id="main_intranet-main" class="intranet-main">
+<header><b>Koha</b><span>Circulation</span><span>Patrons</span><span>Search</span><span>Cart</span><span style="margin-left:auto">Centerville Library · demo user</span></header>
+<div id="sub-header"><input placeholder="Check out: enter patron card number or partial name"></div>
+<div class="demo-banner">Demo: a stand-in for the Koha staff home page. Notes are kept only in this browser.
+  <button type="button" onclick="localStorage.removeItem('ys-demo-notes'); location.reload()">Start over</button>
+  <button type="button" onclick="ysDemoFill()">Fill the board</button></div>
+<div id="container-main">
+  <div class="row">
+    <div class="col-sm-3">
+      <div class="page-section"><h3>News</h3><p>Holiday hours: the library closes at 2 PM on December 24.</p></div>
+    </div>
+    <div class="col-sm-9">
+      <div class="row">
+        <div class="col-sm-6"><ul class="biglinks-list">
+          <li><a href="#">Circulation</a></li><li><a href="#">Patrons</a></li><li><a href="#">Advanced search</a></li>
+          <li><a href="#">Lists</a></li><li><a href="#">Cataloging</a></li>
+        </ul></div>
+        <div class="col-sm-6"><ul class="biglinks-list">
+          <li><a href="#">Serials</a></li><li><a href="#">Acquisitions</a></li><li><a href="#">Reports</a></li>
+          <li><a href="#">Tools</a></li><li><a href="#">Koha administration</a></li>
+        </ul></div>
+      </div>
+      <div class="row"><div class="col-sm-12"><div id="koha_version"><a href="#">Koha 24.05.06</a></div></div></div>
+    </div>
+  </div>
+</div>
+<script>
+// A pretend Koha REST API for the plugin's endpoints, kept in localStorage.
+(function () {
+  var KEY = 'ys-demo-notes';
+  var load = function () { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+  var save = function (n) { localStorage.setItem(KEY, JSON.stringify(n)); };
+  var now = function () { var d = new Date(); var p = function (x) { return String(x).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':00'; };
+  if (!load()) save([
+    { id: 1, body: 'Book drop key is in the top drawer of the circ desk.', created_on: now(), created_by_name: 'Maria Lopez' },
+    { id: 2, body: 'Storytime moved to the community room this Saturday!\n\nSet up chairs by 9:30.', created_on: now(), created_by_name: 'Sam Patel' }
+  ]);
+  var json = function (status, body) { return Promise.resolve(new Response(body == null ? null : JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } })); };
+  window.ysDemoFill = function () {
+    var n = load(); var id = n.reduce(function (m, x) { return Math.max(m, x.id); }, 0);
+    var lines = ['Call the plumber about the staff sink.', 'Printer 2 is out of toner.', 'ILL from Riverside arrived: shelf H.', 'Remember: board meeting Tuesday 6 PM.', 'New hire starts Monday, give her a tour!', 'Lost & found: blue umbrella.', 'Order more library card stock.', 'Holds shelf needs weeding.'];
+    while (n.length < 10) n.push({ id: ++id, body: lines[n.length % lines.length], created_on: now(), created_by_name: 'Demo User' });
+    save(n); location.reload();
+  };
+  var real = window.fetch;
+  window.fetch = function (url, opt) {
+    opt = opt || {};
+    var m = String(url).match(/\/api\/v1\/contrib\/yellowsticky\/notes(?:\/(\d+))?$/);
+    if (!m) return real.apply(this, arguments);
+    var notes = load(), method = (opt.method || 'GET').toUpperCase();
+    if (method === 'GET') return json(200, notes);
+    if (method === 'DELETE') { save(notes.filter(function (n) { return n.id !== +m[1]; })); return json(204); }
+    var body = String(JSON.parse(opt.body).body || '').trim();
+    if (!body) return json(400, { error: 'The note is empty.', code: 'empty' });
+    if (body.length > 500) return json(400, { error: 'A note can be at most 500 characters.', code: 'too_long' });
+    if (notes.length >= 10) return json(409, { error: 'There are already 10 notes. Read and remove one first.', code: 'full' });
+    var note = { id: notes.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1, body: body, created_on: now(), created_by_name: 'Demo User' };
+    notes.push(note); save(notes);
+    return json(201, note);
+  };
+})();
+</script>
+<script>
+/*SETUP*/
+/*PLUGIN*/
+</script>
+</body>
+</html>

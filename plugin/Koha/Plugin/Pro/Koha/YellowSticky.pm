@@ -1,0 +1,108 @@
+package Koha::Plugin::Pro::Koha::YellowSticky;
+
+use Modern::Perl;
+use base qw(Koha::Plugins::Base);
+
+use C4::Context;
+use JSON qw(decode_json);
+
+use Koha::Plugin::Pro::Koha::YellowSticky::Notes;
+
+our $VERSION = '0.1.0';
+
+our $metadata = {
+    name            => 'Koha Yellow Sticky',
+    author          => 'Koha Yellow Sticky contributors',
+    date_authored   => '2026-12-17',
+    date_updated    => '2026-12-17',
+    minimum_version => '24.05.00.000',
+    maximum_version => undef,
+    version         => $VERSION,
+    description     => 'Yellow sticky notes for the staff home page: add a note from the main menu, '
+        . 'and it sticks to the top right corner for everyone until someone reads it and peels it off.',
+};
+
+sub new {
+    my ( $class, $args ) = @_;
+    $args->{metadata} = $metadata;
+    $args->{metadata}->{class} = $class;
+    return $class->SUPER::new($args);
+}
+
+# ---------------------------------------------------------------- staff interface
+
+# Koha prints this at the bottom of every staff page. The script itself checks that it is on
+# the staff home page (body#main_intranet-main) and does nothing anywhere else.
+my %ASSET;
+
+sub _asset {
+    my ( $self, $file ) = @_;
+    return $ASSET{$file} //= $self->mbf_read($file);
+}
+
+sub intranet_js {
+    my ($self) = @_;
+    my $setup = JSON->new->canonical->encode( {
+        api        => '/api/v1/contrib/' . $self->api_namespace . '/notes',
+        max        => $Koha::Plugin::Pro::Koha::YellowSticky::Notes::MAX_NOTES,
+        max_length => $Koha::Plugin::Pro::Koha::YellowSticky::Notes::MAX_LENGTH,
+        css        => $self->_asset('sticky.css'),
+    } );
+    my $js = $self->_asset('sticky.js');
+    # Keep a "</script>" inside the text from ending the tag early.
+    s{</}{<\\/}g for $setup;
+    s{</script}{<\\/script}gi for $js;
+    return qq{<script>\nwindow.YellowStickySetup = $setup;\n$js\n</script>};
+}
+
+# ---------------------------------------------------------------- REST API
+
+sub api_namespace { return 'yellowsticky' }
+
+sub api_routes {
+    my ($self) = @_;
+    return decode_json( $self->mbf_read('openapi.json') );
+}
+
+# ---------------------------------------------------------------- storage
+
+sub notes_table {
+    my ($self) = @_;
+    return $self->get_qualified_table_name('notes');
+}
+
+# Creates or brings the plugin's table up to date. Safe to run any number of times: it only
+# creates what is missing and never drops, empties or rewrites anything.
+sub _ensure_schema {
+    my ($self) = @_;
+    my $notes = $self->notes_table;
+    C4::Context->dbh->do(qq{
+        CREATE TABLE IF NOT EXISTS $notes (
+            id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            body TEXT NOT NULL,
+            created_by INT NULL,
+            created_on DATETIME NOT NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    });
+    return 1;
+}
+
+sub install {
+    my ( $self, $args ) = @_;
+    return $self->_ensure_schema;
+}
+
+# Koha runs this (instead of install) when a newer .kpz is uploaded over an installed plugin.
+# Notes on the board are kept.
+sub upgrade {
+    my ( $self, $args ) = @_;
+    return $self->_ensure_schema;
+}
+
+sub uninstall {
+    my ( $self, $args ) = @_;
+    C4::Context->dbh->do( 'DROP TABLE IF EXISTS ' . $self->notes_table );
+    return 1;
+}
+
+1;

@@ -1,0 +1,67 @@
+{
+  "/notes": {
+    "get": {
+      "x-mojo-to": "Pro::Koha::YellowSticky::Controller#list",
+      "operationId": "yellowStickyListNotes",
+      "tags": ["yellowsticky"],
+      "summary": "Every sticky note on the board, oldest first",
+      "produces": ["application/json"],
+      "responses": {
+        "200": {
+          "description": "The notes",
+          "schema": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "body": { "type": "string" }, "created_on": { "type": "string" }, "created_by_name": { "type": ["string", "null"] } } } }
+        },
+        "401": { "description": "Not logged in", "schema": { "type": "object" } },
+        "403": { "description": "Not allowed", "schema": { "type": "object" } }
+      },
+      "x-koha-authorization": { "permissions": { "catalogue": "1" } }
+    },
+    "post": {
+      "x-mojo-to": "Pro::Koha::YellowSticky::Controller#add",
+      "operationId": "yellowStickyAddNote",
+      "tags": ["yellowsticky"],
+      "summary": "Stick a new note on the board",
+      "consumes": ["application/json"],
+      "produces": ["application/json"],
+      "parameters": [
+        {
+          "name": "body",
+          "in": "body",
+          "required": true,
+          "schema": {
+            "type": "object",
+            "properties": { "body": { "type": "string" } },
+            "required": ["body"],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "responses": {
+        "201": { "description": "The note was added", "schema": { "type": "object", "properties": { "id": { "type": "integer" }, "body": { "type": "string" }, "created_on": { "type": "string" }, "created_by_name": { "type": ["string", "null"] } } } },
+        "400": { "description": "Empty or too long", "schema": { "type": "object", "properties": { "error": { "type": "string" }, "code": { "type": "string" } } } },
+        "401": { "description": "Not logged in", "schema": { "type": "object" } },
+        "403": { "description": "Not allowed", "schema": { "type": "object" } },
+        "409": { "description": "The board already has the most notes it can hold", "schema": { "type": "object", "properties": { "error": { "type": "string" }, "code": { "type": "string" } } } }
+      },
+      "x-koha-authorization": { "permissions": { "catalogue": "1" } }
+    }
+  },
+  "/notes/{note_id}": {
+    "delete": {
+      "x-mojo-to": "Pro::Koha::YellowSticky::Controller#remove",
+      "operationId": "yellowStickyRemoveNote",
+      "tags": ["yellowsticky"],
+      "summary": "Peel a note off the board for good",
+      "produces": ["application/json"],
+      "parameters": [
+        { "name": "note_id", "in": "path", "required": true, "type": "integer" }
+      ],
+      "responses": {
+        "204": { "description": "The note is gone" },
+        "401": { "description": "Not logged in", "schema": { "type": "object" } },
+        "403": { "description": "Not allowed", "schema": { "type": "object" } }
+      },
+      "x-koha-authorization": { "permissions": { "catalogue": "1" } }
+    }
+  }
+}
