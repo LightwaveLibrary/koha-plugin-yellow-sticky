@@ -10,7 +10,8 @@
   header { background: #1f2a20; color: #fff; padding: 12px 24px; display: flex; gap: 24px; align-items: center; }
   header b { color: #6bc048; font-size: 18px; }
   header span { opacity: .8; font-size: 14px; }
-  #sub-header { background: #fff; border-bottom: 1px solid #ddd; padding: 14px 24px; }
+  #sub-header { background: #fff; border-bottom: 1px solid #ddd; }
+  .sub-search { padding: 14px 24px; }
   #sub-header input { width: 420px; max-width: 60vw; padding: 7px 10px; border: 1px solid #bbb; border-radius: 4px; }
   .demo-banner { background: #fff8d6; border-bottom: 1px solid #ecd97a; padding: 8px 24px; font-size: 13px; }
   .demo-banner button { margin-left: 8px; font-size: 12px; }
@@ -31,15 +32,16 @@
 </head>
 <body id="main_intranet-main" class="intranet-main">
 <header><b>Koha</b><span>Circulation</span><span>Patrons</span><span>Search</span><span>Cart</span><span style="margin-left:auto">Centerville Library · demo user</span></header>
-<div id="sub-header"><input placeholder="Check out: enter patron card number or partial name"></div>
+<div id="sub-header"><div class="sub-search"><input placeholder="Check out: enter patron card number or partial name"></div>
 <div class="demo-banner">Demo: a stand-in for the Koha staff home page. Notes are kept only in this browser.
-  <button type="button" onclick="localStorage.removeItem('ys-demo-notes'); location.reload()">Start over</button>
+  <button type="button" onclick="ysStore.removeItem('ys-demo-notes'); ysDemoReset()">Start over</button>
   <button type="button" onclick="ysDemoFill()">Fill the board</button>
   <label style="margin-left:12px">Koha language
-    <select onchange="localStorage.setItem('ys-demo-lang', this.value); location.reload()" id="ys-demo-lang">
+    <select onchange="ysStore.setItem('ys-demo-lang', this.value); ysDemoReload()" id="ys-demo-lang">
       <option value="en">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option>
       <option value="cy-GB">Cymraeg</option><option value="gd">Gàidhlig</option><option value="ga">Gaeilge</option>
     </select></label></div>
+</div>
 <div id="container-main">
   <div class="row">
     <div class="col-sm-3">
@@ -61,29 +63,44 @@
   </div>
 </div>
 <script>
+// localStorage, or memory where the browser refuses it (some embedded frames do).
+var ysStore = (function () {
+  var mem = {};
+  try { var ls = window.localStorage; ls.setItem('ys-t', '1'); ls.removeItem('ys-t'); return { persistent: true, getItem: ls.getItem.bind(ls), setItem: ls.setItem.bind(ls), removeItem: ls.removeItem.bind(ls) }; } catch (e) {}
+  return { getItem: function (k) { return k in mem ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); }, removeItem: function (k) { delete mem[k]; } };
+})();
 // Koha sets <html lang> to the staff member's language; the demo lets you pick it.
 (function () {
-  var l = localStorage.getItem('ys-demo-lang') || 'en';
+  var l = ysStore.getItem('ys-demo-lang') || 'en';
   document.documentElement.lang = l;
   document.getElementById('ys-demo-lang').value = l;
 })();
 // A pretend Koha REST API for the plugin's endpoints, kept in localStorage.
 (function () {
   var KEY = 'ys-demo-notes';
-  var load = function () { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
-  var save = function (n) { localStorage.setItem(KEY, JSON.stringify(n)); };
+  var load = function () { try { return JSON.parse(ysStore.getItem(KEY)) || null; } catch (e) { return null; } };
+  var save = function (n) { ysStore.setItem(KEY, JSON.stringify(n)); };
   var now = function () { var d = new Date(); var p = function (x) { return String(x).padStart(2, '0'); };
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':00'; };
-  if (!load()) save([
+  var seed = function () { save([
     { id: 1, body: 'Book drop key is in the top drawer of the circ desk.', created_on: now(), created_by_name: 'Maria Lopez' },
     { id: 2, body: 'Storytime moved to the community room this Saturday!\n\nSet up chairs by 9:30.', created_on: now(), created_by_name: 'Sam Patel' }
-  ]);
+  ]); };
+  if (!load()) seed();
+  // Reloading the frame would lose notes kept in memory, so the demo re-runs the plugin instead.
+  window.ysDemoReload = function () {
+    if (ysStore.persistent) return location.reload();
+    document.documentElement.lang = ysStore.getItem('ys-demo-lang') || 'en';
+    document.querySelectorAll('.ys-board, .ys-add-row, #ys-style, .ys-overlay').forEach(function (n) { n.remove(); });
+    window.ysDemoRun();
+  };
+  window.ysDemoReset = function () { seed(); window.ysDemoReload(); };
   var json = function (status, body) { return Promise.resolve(new Response(body == null ? null : JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } })); };
   window.ysDemoFill = function () {
     var n = load(); var id = n.reduce(function (m, x) { return Math.max(m, x.id); }, 0);
     var lines = ['Call the plumber about the staff sink.', 'Printer 2 is out of toner.', 'ILL from Riverside arrived: shelf H.', 'Remember: board meeting Tuesday 6 PM.', 'New hire starts Monday, give her a tour!', 'Lost & found: blue umbrella.', 'Order more library card stock.', 'Holds shelf needs weeding.'];
     while (n.length < 10) n.push({ id: ++id, body: lines[n.length % lines.length], created_on: now(), created_by_name: 'Demo User' });
-    save(n); location.reload();
+    save(n); window.ysDemoReload();
   };
   var real = window.fetch;
   window.fetch = function (url, opt) {
@@ -105,7 +122,10 @@
 </script>
 <script>
 /*SETUP*/
+window.ysDemoRun = function () {
 /*PLUGIN*/
+};
+window.ysDemoRun();
 </script>
 </body>
 </html>

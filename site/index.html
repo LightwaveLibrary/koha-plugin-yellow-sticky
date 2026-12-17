@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koha Yellow Sticky</title>
+<meta name="claude:search" content="Promotional page for Koha Yellow Sticky, a Koha library system plugin that puts shared yellow sticky notes on the staff home page. Visitors can try a live demo of the notes, see how adding, reading and peeling off a note works, the six languages, and install steps. Bright sticky-note yellow with navy text and a cartoon sticky-note mascot named Stickley; a product landing page in the koha.pro plugin family.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --paper:#ffe94d;--paper2:#fff59a;--deep:#f2d22a;
+  --navy:#002f65;--ink:light-dark(#142033,#e9eef6);--muted:light-dark(#4d5b70,#a9b6c8);
+  --bg:light-dark(#ffffff,#0b1a2e);--wash:light-dark(#f3f7fc,#10233c);--line:light-dark(#d7e0eb,#22395a);
+  --hero:light-dark(#ffe94d,#132b4a);--hero-ink:light-dark(#002f65,#fff6b0);--hero-muted:light-dark(#3d4a1a,#c9d3e2);
+  --pencil:#ff7a2e;--hand:"Caveat","Segoe Print","Bradley Hand",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+img,svg{max-width:100%}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+code,pre{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{overflow-x:auto;background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0 0}
+code{overflow-wrap:anywhere}
+
+/* top bar, as on every koha.pro page */
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
+.brand{font-weight:800;font-size:20px;text-decoration:none;letter-spacing:-.01em}
+.brand span{color:#7ec9ff}
+.by{font-size:13px;opacity:.8}
+.top nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}
+.top nav a{text-decoration:none;opacity:.9;padding:6px 0}
+.top nav a:hover,.top nav a:focus-visible{opacity:1;text-decoration:underline}
+
+/* hero */
+.hero{background:var(--hero);color:var(--hero-ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:10px 0 16px;letter-spacing:-.02em;font-weight:800}
+.kicker{font-size:15px;font-weight:600}
+.lede{font-size:18px;color:var(--hero-muted);max-width:34em;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:24px 0}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-size:26px;line-height:1.1}
+.stats span{font-size:13px;color:var(--hero-muted)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font-weight:600;text-decoration:none;border:2px solid var(--hero-ink)}
+.btn.main{background:var(--hero-ink);color:var(--hero)}
+.btn:focus-visible{outline:3px solid var(--pencil);outline-offset:3px}
+
+.stage{position:relative;padding:28px 0 0 0}
+.win{position:relative;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.08),0 24px 50px -12px rgba(30,25,0,.45)}
+.win .bar{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;background:#e8e8e6;color:#555;font-size:13px}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#d0d0cc;display:block}
+.win .bar span{margin-left:10px;background:#fff;border-radius:6px;padding:2px 12px;flex:1;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win iframe{display:block;width:100%;height:clamp(380px,46vw,520px);border:0;background:#f3f4f4}
+.stickley{position:absolute;width:clamp(96px,12vw,150px);left:-46px;bottom:-34px;z-index:2;filter:drop-shadow(0 8px 10px rgba(40,30,0,.25))}
+.try{font-family:var(--hand);font-size:24px;line-height:1;position:absolute;top:-6px;right:8px;transform:rotate(-3deg)}
+
+/* steps */
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px}
+.sub{color:var(--muted);font-size:17px;max-width:44em;margin:0 0 32px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.steps li{display:flex;flex-direction:column;gap:10px}
+.pic{height:150px;border-radius:10px;background:var(--wash);position:relative;overflow:hidden}
+.steps h3{margin:6px 0 0;font-size:19px}
+.steps p{margin:0;color:var(--muted)}
+.note{position:absolute;background:linear-gradient(160deg,var(--paper2),var(--paper) 55%,var(--deep));color:#3b3510;font:700 19px/1.1 var(--hand);padding:10px;box-shadow:0 6px 10px -4px rgba(60,50,0,.35);clip-path:polygon(0 0,100% 0,100% 78%,78% 100%,0 100%)}
+.btnmini{position:absolute;left:18px;bottom:22px;background:linear-gradient(var(--paper2),var(--paper));color:#3b3510;border:1px solid #e3c923;border-radius:5px;padding:8px 12px;font-weight:600;font-size:14px}
+.menu{position:absolute;left:18px;top:18px;right:60%;display:grid;gap:9px}
+.menu b{display:block;height:9px;border-radius:5px;background:var(--line)}
+.fleck{position:absolute;background:var(--paper);width:8px;height:8px}
+
+/* details */
+.detail{background:var(--wash)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
+.facts h3{font-size:18px;margin:0 0 6px}
+.facts p{margin:0;color:var(--muted)}
+.facts big{display:block;font-size:44px;font-weight:800;line-height:1;color:var(--navy);margin-bottom:8px}
+:root[data-theme=dark] .facts big{color:var(--paper)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .facts big{color:var(--paper)}}
+
+/* languages */
+.langs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.lang{background:linear-gradient(160deg,var(--paper2),var(--paper) 55%,var(--deep));color:#3b3510;padding:14px 14px 22px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;clip-path:polygon(0 0,100% 0,100% 82%,84% 100%,0 100%);box-shadow:0 8px 12px -6px rgba(60,50,0,.4)}
+.lang:nth-child(odd){transform:rotate(-1.6deg)}.lang:nth-child(even){transform:rotate(1.2deg)}
+.lang q{font:700 23px/1.05 var(--hand);quotes:none}
+.lang span{font-size:13px;font-weight:600}
+.note-small{color:var(--muted);font-size:14px;margin:22px 0 0}
+
+/* install */
+.install .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px)}
+.install ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:18px}
+.install ol li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+.install ol li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+:root[data-theme=dark] .install ol li::before{background:var(--paper);color:#3b3510}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .install ol li::before{background:var(--paper);color:#3b3510}}
+.install h3{margin:8px 0 4px;font-size:18px}
+.install p{margin:0;color:var(--muted)}
+.req{background:var(--wash);border-radius:12px;padding:22px 24px;align-self:start}
+.req h3{margin:0 0 10px;font-size:18px}
+.req ul{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:6px}
+
+/* mascot */
+.meet{background:var(--hero);color:var(--hero-ink)}
+.meet .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,56px);align-items:center}
+.meet p{font-size:18px;color:var(--hero-muted);max-width:36em}
+.meet .logo{margin-top:20px;background:#fff;border-radius:12px;padding:16px 20px;display:inline-block}
+
+footer{background:var(--navy);color:#fff;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+footer .brand{font-size:18px}
+
+@media (max-width:900px){
+  .hero .wrap,.install .wrap,.meet .wrap{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .langs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stickley{left:auto;right:-8px;bottom:-30px}
+  .meet svg{max-width:220px}
+}
+@media (max-width:560px){
+  .steps,.facts{grid-template-columns:minmax(0,1fr)}
+  .langs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top nav{margin-left:0}
+  .win iframe{height:440px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://koha.pro/plugins/">koha<span>.pro</span></a>
+  <span class="by">Made possible by Lightwave Library</span>
+  <nav aria-label="On this page">
+    <a href="#how">How it works</a><a href="#languages">Languages</a><a href="#install">Install</a><a href="#stickley">Stickley</a><a href="https://koha.pro/plugins/">← All plugins</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<section class="hero band"><div class="wrap">
+  <div>
+    <div class="kicker">Staff notes · v0.2.0 · Open source</div>
+    <h1>Yellow sticky notes for the Koha staff home page</h1>
+    <p class="lede">Stick a note up for the whole staff, right on the screen everyone opens first. It hangs in the top right corner, curled like real paper, until someone reads it and peels it off.</p>
+    <div class="stats">
+      <div><b>v0.2.0</b><span>latest version</span></div>
+      <div><b>24.05+</b><span>Koha version</span></div>
+      <div><b>10</b><span>notes on the board</span></div>
+      <div><b>6</b><span>languages</span></div>
+    </div>
+    <div class="btns">
+      <a class="btn main" href="https://github.com/LightwaveLibrary/koha-plugin-yellow-sticky/releases/latest">Download KPZ</a>
+      <a class="btn" href="https://github.com/LightwaveLibrary/koha-plugin-yellow-sticky">View on GitHub</a>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="try">Try it! Click a note ↓</div>
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><span>Koha staff home page · demo</span></div>
+      <iframe src="demo.html" title="Live demo of Koha Yellow Sticky on a stand-in Koha home page" loading="eager"></iframe>
+    </div>
+    <svg class="stickley" viewBox="0 0 256 240" role="img" aria-label="Stickley, the Koha Yellow Sticky mascot"><defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff59a"/>
+      <stop offset=".55" stop-color="#ffe94d"/>
+      <stop offset="1" stop-color="#f5d724"/>
+    </linearGradient>
+    <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffbd0"/>
+      <stop offset="1" stop-color="#f2d22a"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-4 120 120)">
+    <!-- shadow -->
+    <path d="M40 46 H200 V172 L166 206 H40 Z" fill="#6b5a00" opacity=".18" transform="translate(5 8)"/>
+    <!-- waving arm (behind the paper) -->
+    <path d="M40 120 C22 112 16 96 20 80" fill="none" stroke="#3b3510" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="20" cy="76" r="9" fill="#ffe94d" stroke="#3b3510" stroke-width="5"/>
+    <!-- arm holding a pencil -->
+    <path d="M200 132 C214 136 222 144 226 154" fill="none" stroke="#3b3510" stroke-width="7" stroke-linecap="round"/>
+    <g transform="rotate(18 230 150)">
+      <rect x="223" y="104" width="15" height="48" rx="2" fill="#ff8a3d" stroke="#3b3510" stroke-width="4"/>
+      <rect x="223" y="94" width="15" height="11" rx="3" fill="#ff9bb0" stroke="#3b3510" stroke-width="4"/>
+      <path d="M223 152 L230.5 168 L238 152 Z" fill="#f6d7a7" stroke="#3b3510" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M228 163 L230.5 168 L233 163 Z" fill="#3b3510"/>
+    </g>
+    <circle cx="227" cy="154" r="9" fill="#ffe94d" stroke="#3b3510" stroke-width="5"/>
+    <!-- the note -->
+    <path d="M40 40 H200 V172 L166 206 H40 Z" fill="url(#paper)" stroke="#3b3510" stroke-width="6" stroke-linejoin="round"/>
+    <!-- sticky strip -->
+    <path d="M43 43 H197 V66 H43 Z" fill="#e8c81c" opacity=".35"/>
+    <!-- the curl -->
+    <path d="M200 172 L166 206 C168 190 172 178 200 172 Z" fill="url(#curl)" stroke="#3b3510" stroke-width="6" stroke-linejoin="round"/>
+    <!-- face -->
+    <ellipse cx="94" cy="112" rx="13" ry="17" fill="#3b3510"/>
+    <ellipse cx="148" cy="112" rx="13" ry="17" fill="#3b3510"/>
+    <circle cx="98" cy="105" r="5" fill="#fff"/>
+    <circle cx="152" cy="105" r="5" fill="#fff"/>
+    <ellipse cx="74" cy="142" rx="12" ry="7" fill="#ff8a7a" opacity=".55"/>
+    <ellipse cx="168" cy="142" rx="12" ry="7" fill="#ff8a7a" opacity=".55"/>
+    <path d="M104 144 Q121 162 138 144" fill="none" stroke="#3b3510" stroke-width="6" stroke-linecap="round"/>
+  </g></svg>
+  </div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>Read it, then peel it off</h2>
+  <p class="sub">Four moves, no training. The demo above is the plugin's real script running on a stand-in for the Koha home page.</p>
+  <ol class="steps">
+    <li><div class="pic" aria-hidden="true"><div class="menu"><b></b><b></b><b></b><b style="width:70%"></b></div><span class="btnmini">Add a sticky note</span></div>
+      <h3>Add a note</h3><p>A yellow button sits at the bottom of the main menu. Write on a blank sticky and click Stick it.</p></li>
+    <li><div class="pic" aria-hidden="true"><div class="menu"><b></b><b></b><b></b></div>
+      <div class="note" style="right:26px;top:28px;width:84px;height:84px;transform:rotate(3deg)"></div>
+      <div class="note" style="right:18px;top:16px;width:84px;height:84px;transform:rotate(-2deg)">Key's in the drawer</div></div>
+      <h3>It sticks to the corner</h3><p>Every staff member sees it in the top right. New notes go on top, older ones peek out below.</p></li>
+    <li><div class="pic" aria-hidden="true"><div class="note" style="left:50%;top:50%;width:120px;height:110px;transform:translate(-50%,-50%);font-size:22px">Storytime moved to Saturday!</div></div>
+      <h3>Click to read</h3><p>The note zooms to the middle of the screen, big enough to read, with who wrote it and when.</p></li>
+    <li><div class="pic" aria-hidden="true"><span class="fleck" style="left:50%;top:46%;transform:rotate(13deg);width:10px;height:11px;opacity:0.5"></span><span class="fleck" style="left:31%;top:16%;transform:rotate(2deg);width:10px;height:8px;opacity:0.5"></span><span class="fleck" style="left:48%;top:74%;transform:rotate(68deg);width:9px;height:8px;opacity:0.5"></span><span class="fleck" style="left:33%;top:41%;transform:rotate(27deg);width:4px;height:8px;opacity:0.7"></span><span class="fleck" style="left:44%;top:29%;transform:rotate(39deg);width:8px;height:9px;opacity:0.5"></span><span class="fleck" style="left:63%;top:57%;transform:rotate(64deg);width:7px;height:6px;opacity:0.5"></span><span class="fleck" style="left:80%;top:43%;transform:rotate(11deg);width:8px;height:4px;opacity:0.7"></span><span class="fleck" style="left:59%;top:73%;transform:rotate(24deg);width:10px;height:10px;opacity:0.9"></span><span class="fleck" style="left:56%;top:63%;transform:rotate(57deg);width:6px;height:7px;opacity:0.7"></span><span class="fleck" style="left:53%;top:13%;transform:rotate(10deg);width:4px;height:11px;opacity:0.9"></span><span class="fleck" style="left:55%;top:74%;transform:rotate(68deg);width:11px;height:9px;opacity:0.5"></span><span class="fleck" style="left:45%;top:16%;transform:rotate(52deg);width:7px;height:11px;opacity:0.7"></span><span class="fleck" style="left:43%;top:53%;transform:rotate(55deg);width:9px;height:7px;opacity:0.7"></span><span class="fleck" style="left:32%;top:15%;transform:rotate(90deg);width:7px;height:8px;opacity:0.9"></span><span class="fleck" style="left:50%;top:23%;transform:rotate(42deg);width:6px;height:8px;opacity:0.7"></span><span class="fleck" style="left:23%;top:13%;transform:rotate(45deg);width:5px;height:8px;opacity:0.9"></span><span class="fleck" style="left:61%;top:10%;transform:rotate(41deg);width:8px;height:9px;opacity:0.5"></span><span class="fleck" style="left:72%;top:17%;transform:rotate(37deg);width:7px;height:11px;opacity:0.7"></span><span class="fleck" style="left:37%;top:40%;transform:rotate(48deg);width:6px;height:9px;opacity:0.9"></span><span class="fleck" style="left:21%;top:54%;transform:rotate(5deg);width:11px;height:6px;opacity:0.7"></span><span class="fleck" style="left:66%;top:45%;transform:rotate(73deg);width:5px;height:11px;opacity:0.5"></span><span class="fleck" style="left:74%;top:34%;transform:rotate(14deg);width:4px;height:4px;opacity:0.5"></span><div class="note" style="left:50%;top:50%;width:120px;height:110px;transform:translate(-50%,-50%) scale(1.06) rotate(3deg);opacity:.35;filter:blur(3px)"></div></div>
+      <h3>Click again, it's gone</h3><p>The note dissolves into flecks of paper and is deleted for everyone. Esc puts it back instead.</p></li>
+  </ol>
+</div></section>
+
+<section class="band detail"><div class="wrap">
+  <h2>Small on purpose</h2>
+  <p class="sub">A board for quick notes between shifts, not another system to manage.</p>
+  <div class="facts">
+    <div><big>10</big><h3>Notes at most</h3><p>When the board is full, the button says so until someone reads and removes one.</p></div>
+    <div><big>500</big><h3>Characters a note</h3><p>Room for a message, short enough to stay a sticky note.</p></div>
+    <div><big>1</big><h3>Shared board</h3><p>Every library and every staff member sees the same notes. Anyone can peel one off.</p></div>
+    <div><h3>Only on the home page</h3><p>Notes never cover circulation, cataloging or any other Koha screen.</p></div>
+    <div><h3>Staff only</h3><p>Any staff member with the basic catalogue permission can use it. Koha's REST API checks every request.</p></div>
+    <div><h3>No images, no libraries</h3><p>The paper, curl and dissolve are pure CSS. Motion is turned down for anyone who asks their computer for less.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="languages"><div class="wrap">
+  <h2>Six languages, picked by Koha</h2>
+  <p class="sub">The notes follow each staff member's Koha language, with nothing to set up. The same six languages as Koha OfflinePlus.</p>
+  <div class="langs"><div class="lang" lang="en"><q>Add a sticky note</q><span>English</span></div><div class="lang" lang="es"><q>Añadir una nota adhesiva</q><span>Español</span></div><div class="lang" lang="fr"><q>Ajouter un pense-bête</q><span>Français</span></div><div class="lang" lang="cy"><q>Ychwanegu nodyn gludiog</q><span>Cymraeg</span></div><div class="lang" lang="gd"><q>Cuir nòta steigeach ris</q><span>Gàidhlig</span></div><div class="lang" lang="ga"><q>Cuir nóta greamaitheach leis</q><span>Gaeilge</span></div></div>
+  <p class="note-small">The Spanish, French, Welsh, Scottish Gaelic and Irish text is a draft waiting for review by native speakers.</p>
+</div></section>
+
+<section class="band install detail" id="install"><div class="wrap">
+  <div>
+    <h2>Install in a few minutes</h2>
+    <p class="sub">A standard Koha plugin. Upload it like any other .kpz.</p>
+    <ol>
+      <li><div><h3>Download the .kpz</h3><p>Get <code>koha-yellow-sticky-0.2.0.kpz</code> from the <a href="https://github.com/LightwaveLibrary/koha-plugin-yellow-sticky/releases/latest">latest release</a>.</p></div></li>
+      <li><div><h3>Upload it to Koha</h3><p>Administration › Manage plugins › Upload plugin. Plugins need <code>enable_plugins</code> on in <code>koha-conf.xml</code>.</p></div></li>
+      <li><div><h3>Restart Plack</h3><p>Koha reads plugin API routes when it starts, so restart it once:</p><pre><code>koha-plack --restart &lt;instance&gt;</code></pre></div></li>
+      <li><div><h3>Open the staff home page</h3><p>The yellow button is at the bottom of the main menu. Stick up the first note.</p></div></li>
+    </ol>
+  </div>
+  <div class="req">
+    <h3>Good to know</h3>
+    <ul>
+      <li>Requires Koha 24.05 or later.</li>
+      <li>Uploading a newer .kpz keeps every note on the board.</li>
+      <li>Uninstalling deletes the notes table.</li>
+      <li>Notes are stored in one plugin table in Koha's own database.</li>
+      <li>Open source, with tests run against MariaDB on every change.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band meet" id="stickley"><div class="wrap">
+  <svg viewBox="0 0 256 240" role="img" aria-label="Stickley waving"><defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff59a"/>
+      <stop offset=".55" stop-color="#ffe94d"/>
+      <stop offset="1" stop-color="#f5d724"/>
+    </linearGradient>
+    <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffbd0"/>
+      <stop offset="1" stop-color="#f2d22a"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-4 120 120)">
+    <!-- shadow -->
+    <path d="M40 46 H200 V172 L166 206 H40 Z" fill="#6b5a00" opacity=".18" transform="translate(5 8)"/>
+    <!-- waving arm (behind the paper) -->
+    <path d="M40 120 C22 112 16 96 20 80" fill="none" stroke="#3b3510" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="20" cy="76" r="9" fill="#ffe94d" stroke="#3b3510" stroke-width="5"/>
+    <!-- arm holding a pencil -->
+    <path d="M200 132 C214 136 222 144 226 154" fill="none" stroke="#3b3510" stroke-width="7" stroke-linecap="round"/>
+    <g transform="rotate(18 230 150)">
+      <rect x="223" y="104" width="15" height="48" rx="2" fill="#ff8a3d" stroke="#3b3510" stroke-width="4"/>
+      <rect x="223" y="94" width="15" height="11" rx="3" fill="#ff9bb0" stroke="#3b3510" stroke-width="4"/>
+      <path d="M223 152 L230.5 168 L238 152 Z" fill="#f6d7a7" stroke="#3b3510" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M228 163 L230.5 168 L233 163 Z" fill="#3b3510"/>
+    </g>
+    <circle cx="227" cy="154" r="9" fill="#ffe94d" stroke="#3b3510" stroke-width="5"/>
+    <!-- the note -->
+    <path d="M40 40 H200 V172 L166 206 H40 Z" fill="url(#paper)" stroke="#3b3510" stroke-width="6" stroke-linejoin="round"/>
+    <!-- sticky strip -->
+    <path d="M43 43 H197 V66 H43 Z" fill="#e8c81c" opacity=".35"/>
+    <!-- the curl -->
+    <path d="M200 172 L166 206 C168 190 172 178 200 172 Z" fill="url(#curl)" stroke="#3b3510" stroke-width="6" stroke-linejoin="round"/>
+    <!-- face -->
+    <ellipse cx="94" cy="112" rx="13" ry="17" fill="#3b3510"/>
+    <ellipse cx="148" cy="112" rx="13" ry="17" fill="#3b3510"/>
+    <circle cx="98" cy="105" r="5" fill="#fff"/>
+    <circle cx="152" cy="105" r="5" fill="#fff"/>
+    <ellipse cx="74" cy="142" rx="12" ry="7" fill="#ff8a7a" opacity=".55"/>
+    <ellipse cx="168" cy="142" rx="12" ry="7" fill="#ff8a7a" opacity=".55"/>
+    <path d="M104 144 Q121 162 138 144" fill="none" stroke="#3b3510" stroke-width="6" stroke-linecap="round"/>
+  </g></svg>
+  <div>
+    <h2>Meet Stickley</h2>
+    <p>Stickley is the plugin's mascot: a cheerful sticky note with a curled corner, waving with one hand and holding a pencil in the other, always ready to take a message.</p>
+    <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MjQgMTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IktvaGEgWWVsbG93IFN0aWNreSI+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSBzY2FsZSgwLjUpIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ieXMtcGFwZXIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmNTlhIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjZmZlOTRkIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y1ZDcyNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ieXMtY3VybCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZiZDAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjJkMjJhIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtNCAxMjAgMTIwKSI+CiAgICA8IS0tIHNoYWRvdyAtLT4KICAgIDxwYXRoIGQ9Ik00MCA0NiBIMjAwIFYxNzIgTDE2NiAyMDYgSDQwIFoiIGZpbGw9IiM2YjVhMDAiIG9wYWNpdHk9Ii4xOCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNSA4KSIvPgogICAgPCEtLSB3YXZpbmcgYXJtIChiZWhpbmQgdGhlIHBhcGVyKSAtLT4KICAgIDxwYXRoIGQ9Ik00MCAxMjAgQzIyIDExMiAxNiA5NiAyMCA4MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IzNTEwIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPGNpcmNsZSBjeD0iMjAiIGN5PSI3NiIgcj0iOSIgZmlsbD0iI2ZmZTk0ZCIgc3Ryb2tlPSIjM2IzNTEwIiBzdHJva2Utd2lkdGg9IjUiLz4KICAgIDwhLS0gYXJtIGhvbGRpbmcgYSBwZW5jaWwgLS0+CiAgICA8cGF0aCBkPSJNMjAwIDEzMiBDMjE0IDEzNiAyMjIgMTQ0IDIyNiAxNTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiMzUxMCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxnIHRyYW5zZm9ybT0icm90YXRlKDE4IDIzMCAxNTApIj4KICAgICAgPHJlY3QgeD0iMjIzIiB5PSIxMDQiIHdpZHRoPSIxNSIgaGVpZ2h0PSI0OCIgcng9IjIiIGZpbGw9IiNmZjhhM2QiIHN0cm9rZT0iIzNiMzUxMCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICAgIDxyZWN0IHg9IjIyMyIgeT0iOTQiIHdpZHRoPSIxNSIgaGVpZ2h0PSIxMSIgcng9IjMiIGZpbGw9IiNmZjliYjAiIHN0cm9rZT0iIzNiMzUxMCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICAgIDxwYXRoIGQ9Ik0yMjMgMTUyIEwyMzAuNSAxNjggTDIzOCAxNTIgWiIgZmlsbD0iI2Y2ZDdhNyIgc3Ryb2tlPSIjM2IzNTEwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgICAgPHBhdGggZD0iTTIyOCAxNjMgTDIzMC41IDE2OCBMMjMzIDE2MyBaIiBmaWxsPSIjM2IzNTEwIi8+CiAgICA8L2c+CiAgICA8Y2lyY2xlIGN4PSIyMjciIGN5PSIxNTQiIHI9IjkiIGZpbGw9IiNmZmU5NGQiIHN0cm9rZT0iIzNiMzUxMCIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiAgICA8IS0tIHRoZSBub3RlIC0tPgogICAgPHBhdGggZD0iTTQwIDQwIEgyMDAgVjE3MiBMMTY2IDIwNiBINDAgWiIgZmlsbD0idXJsKCN5cy1wYXBlcikiIHN0cm9rZT0iIzNiMzUxMCIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8IS0tIHN0aWNreSBzdHJpcCAtLT4KICAgIDxwYXRoIGQ9Ik00MyA0MyBIMTk3IFY2NiBINDMgWiIgZmlsbD0iI2U4YzgxYyIgb3BhY2l0eT0iLjM1Ii8+CiAgICA8IS0tIHRoZSBjdXJsIC0tPgogICAgPHBhdGggZD0iTTIwMCAxNzIgTDE2NiAyMDYgQzE2OCAxOTAgMTcyIDE3OCAyMDAgMTcyIFoiIGZpbGw9InVybCgjeXMtY3VybCkiIHN0cm9rZT0iIzNiMzUxMCIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8IS0tIGZhY2UgLS0+CiAgICA8ZWxsaXBzZSBjeD0iOTQiIGN5PSIxMTIiIHJ4PSIxMyIgcnk9IjE3IiBmaWxsPSIjM2IzNTEwIi8+CiAgICA8ZWxsaXBzZSBjeD0iMTQ4IiBjeT0iMTEyIiByeD0iMTMiIHJ5PSIxNyIgZmlsbD0iIzNiMzUxMCIvPgogICAgPGNpcmNsZSBjeD0iOTgiIGN5PSIxMDUiIHI9IjUiIGZpbGw9IiNmZmYiLz4KICAgIDxjaXJjbGUgY3g9IjE1MiIgY3k9IjEwNSIgcj0iNSIgZmlsbD0iI2ZmZiIvPgogICAgPGVsbGlwc2UgY3g9Ijc0IiBjeT0iMTQyIiByeD0iMTIiIHJ5PSI3IiBmaWxsPSIjZmY4YTdhIiBvcGFjaXR5PSIuNTUiLz4KICAgIDxlbGxpcHNlIGN4PSIxNjgiIGN5PSIxNDIiIHJ4PSIxMiIgcnk9IjciIGZpbGw9IiNmZjhhN2EiIG9wYWNpdHk9Ii41NSIvPgogICAgPHBhdGggZD0iTTEwNCAxNDQgUTEyMSAxNjIgMTM4IDE0NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2IzNTEwIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwvZz4KPC9nPgogIDxwYXRoIGZpbGw9IiMwMDJmNjUiIGQ9Ik0xNDMuMjk1ODk4NDM3NSA4MC4wSDE1MC43NDIxODc1VjY5LjU5OTYwOTM3NUwxNTUuNTc2MTcxODc1IDY0LjI3NzM0Mzc1TDE2NS45MDMzMjAzMTI1IDgwLjBIMTc0LjcxNjc5Njg3NUwxNjAuNzI3NTM5MDYyNSA1OS4zNzAxMTcxODc1TDE3NC4zMjYxNzE4NzUgNDMuNjIzMDQ2ODc1SDE2NS4yMTk3MjY1NjI1TDE1Ni4zMDg1OTM3NSA1NC4wNzIyNjU2MjVDMTUzLjg5MTYwMTU2MjUgNTcuMDAxOTUzMTI1IDE1Mi4yMDcwMzEyNSA1OS4yOTY4NzUgMTUwLjYyMDExNzE4NzUgNjEuODM1OTM3NUwxNTAuNzQyMTg3NSA1My41NTk1NzAzMTI1VjQzLjYyMzA0Njg3NUgxNDMuMjk1ODk4NDM3NVpNMTkxLjI5Mzk0NTMxMjUgODAuNTM3MTA5Mzc1QzE5OS40OTcwNzAzMTI1IDgwLjUzNzEwOTM3NSAyMDQuNjQ4NDM3NSA3NC44NzMwNDY4NzUgMjA0LjY0ODQzNzUgNjYuNDc0NjA5Mzc1QzIwNC42NDg0Mzc1IDU4LjAyNzM0Mzc1IDE5OS40OTcwNzAzMTI1IDUyLjM2MzI4MTI1IDE5MS4yOTM5NDUzMTI1IDUyLjM2MzI4MTI1QzE4My4wNjY0MDYyNSA1Mi4zNjMyODEyNSAxNzcuOTM5NDUzMTI1IDU4LjAyNzM0Mzc1IDE3Ny45Mzk0NTMxMjUgNjYuNDc0NjA5Mzc1QzE3Ny45Mzk0NTMxMjUgNzQuODczMDQ2ODc1IDE4My4wNjY0MDYyNSA4MC41MzcxMDkzNzUgMTkxLjI5Mzk0NTMxMjUgODAuNTM3MTA5Mzc1Wk0xOTEuMjkzOTQ1MzEyNSA3NC43NzUzOTA2MjVDMTg3LjM4NzY5NTMxMjUgNzQuNzc1MzkwNjI1IDE4NS40MTAxNTYyNSA3MS4yMTA5Mzc1IDE4NS40MTAxNTYyNSA2Ni40NTAxOTUzMTI1QzE4NS40MTAxNTYyNSA2MS42MTYyMTA5Mzc1IDE4Ny4zODc2OTUzMTI1IDU4LjEyNSAxOTEuMjkzOTQ1MzEyNSA1OC4xMjVDMTk1LjIwMDE5NTMxMjUgNTguMTI1IDE5Ny4yMDIxNDg0Mzc1IDYxLjY0MDYyNSAxOTcuMjAyMTQ4NDM3NSA2Ni40NTAxOTUzMTI1QzE5Ny4yMDIxNDg0Mzc1IDcxLjIxMDkzNzUgMTk1LjIwMDE5NTMxMjUgNzQuNzc1MzkwNjI1IDE5MS4yOTM5NDUzMTI1IDc0Ljc3NTM5MDYyNVpNMjE3LjA3NTE5NTMxMjUgNjQuMjA0MTAxNTYyNUMyMTcuMDc1MTk1MzEyNSA2MC41OTA4MjAzMTI1IDIxOS4yNDgwNDY4NzUgNTguNDkxMjEwOTM3NSAyMjIuMzczMDQ2ODc1IDU4LjQ5MTIxMDkzNzVDMjI1LjQ0OTIxODc1IDU4LjQ5MTIxMDkzNzUgMjI3LjMwNDY4NzUgNjAuNTE3NTc4MTI1IDIyNy4zMDQ2ODc1IDYzLjkxMTEzMjgxMjVWODAuMEgyMzQuNjUzMzIwMzEyNVY2Mi42NDE2MDE1NjI1QzIzNC42NTMzMjAzMTI1IDU2LjI0NTExNzE4NzUgMjMwLjkxNzk2ODc1IDUyLjM2MzI4MTI1IDIyNS4yNTM5MDYyNSA1Mi4zNjMyODEyNUMyMjEuMjAxMTcxODc1IDUyLjM2MzI4MTI1IDIxOC41MTU2MjUgNTQuMzY1MjM0Mzc1IDIxNi45Mjg3MTA5Mzc1IDU3LjkyOTY4NzVWNDMuNjIzMDQ2ODc1SDIwOS43NTA5NzY1NjI1VjgwLjBIMjE3LjA3NTE5NTMxMjVaTTI0OC40OTYwOTM3NSA4MC41MzcxMDkzNzVDMjUyLjUyNDQxNDA2MjUgODAuNTM3MTA5Mzc1IDI1NS4xNjExMzI4MTI1IDc4Ljc1NDg4MjgxMjUgMjU2LjQ3OTQ5MjE4NzUgNzYuMjE1ODIwMzEyNUgyNTYuNzIzNjMyODEyNVY4MC4wSDI2My42NTcyMjY1NjI1VjYxLjYxNjIxMDkzNzVDMjYzLjY1NzIyNjU2MjUgNTUuMCAyNTcuOTQ0MzM1OTM3NSA1Mi4zNjMyODEyNSAyNTIuMDg0OTYwOTM3NSA1Mi4zNjMyODEyNUMyNDUuOTgxNDQ1MzEyNSA1Mi4zNjMyODEyNSAyNDEuNTg2OTE0MDYyNSA1NS4wNzMyNDIxODc1IDI0MC4xOTUzMTI1IDU5LjgwOTU3MDMxMjVMMjQ2LjkwOTE3OTY4NzUgNjAuOTMyNjE3MTg3NUMyNDcuNDk1MTE3MTg3NSA1OS4xNzQ4MDQ2ODc1IDI0OS4yMjg1MTU2MjUgNTcuNzgzMjAzMTI1IDI1Mi4wNjA1NDY4NzUgNTcuNzgzMjAzMTI1QzI1NC43OTQ5MjE4NzUgNTcuNzgzMjAzMTI1IDI1Ni4zMzMwMDc4MTI1IDU5LjEwMTU2MjUgMjU2LjMzMzAwNzgxMjUgNjEuNDIwODk4NDM3NVY2MS41NDI5Njg3NUMyNTYuMzMzMDA3ODEyNSA2My4zMjUxOTUzMTI1IDI1NC40MDQyOTY4NzUgNjMuNTIwNTA3ODEyNSAyNDkuNzE2Nzk2ODc1IDYzLjk4NDM3NUMyNDQuMzQ1NzAzMTI1IDY0LjQ5NzA3MDMxMjUgMjM5LjQxNDA2MjUgNjYuMjU0ODgyODEyNSAyMzkuNDE0MDYyNSA3Mi4zNTgzOTg0Mzc1QzIzOS40MTQwNjI1IDc3Ljc1MzkwNjI1IDI0My4yOTU4OTg0Mzc1IDgwLjUzNzEwOTM3NSAyNDguNDk2MDkzNzUgODAuNTM3MTA5Mzc1Wk0yNTAuNTcxMjg5MDYyNSA3NS4zODU3NDIxODc1QzI0OC4xNTQyOTY4NzUgNzUuMzg1NzQyMTg3NSAyNDYuNDQ1MzEyNSA3NC4yODcxMDkzNzUgMjQ2LjQ0NTMxMjUgNzIuMTYzMDg1OTM3NUMyNDYuNDQ1MzEyNSA2OS45NjU4MjAzMTI1IDI0OC4yNTE5NTMxMjUgNjguOTE2MDE1NjI1IDI1MC45NjE5MTQwNjI1IDY4LjUyNTM5MDYyNUMyNTIuNTczMjQyMTg3NSA2OC4zMDU2NjQwNjI1IDI1NS40Nzg1MTU2MjUgNjcuOTE1MDM5MDYyNSAyNTYuMzgxODM1OTM3NSA2Ny4yODAyNzM0Mzc1VjcwLjIzNDM3NUMyNTYuMzgxODM1OTM3NSA3My4xMTUyMzQzNzUgMjUzLjk4OTI1NzgxMjUgNzUuMzg1NzQyMTg3NSAyNTAuNTcxMjg5MDYyNSA3NS4zODU3NDIxODc1WiIvPgogIDxwYXRoIGZpbGw9IiM5YTdhMDAiIGQ9Ik0yOTMuMjk1ODk4NDM3NSA4MC4wSDMwMC43MTc3NzM0Mzc1VjY2LjMyODEyNUwzMTMuOTc0NjA5Mzc1IDQzLjYyMzA0Njg3NUgzMDUuMjgzMjAzMTI1TDI5OS4zMjYxNzE4NzUgNTQuOTUxMTcxODc1QzI5OC40NzE2Nzk2ODc1IDU2LjU4NjkxNDA2MjUgMjk3Ljc2MzY3MTg3NSA1OC4xMDA1ODU5Mzc1IDI5Ny4wNTU2NjQwNjI1IDYwLjAyOTI5Njg3NUMyOTYuMzIzMjQyMTg3NSA1OC4xMjUgMjk1LjYxNTIzNDM3NSA1Ni42MTEzMjgxMjUgMjk0LjY4NzUgNTQuOTUxMTcxODc1TDI4OC41MzUxNTYyNSA0My42MjMwNDY4NzVIMjc5LjgxOTMzNTkzNzVMMjkzLjI5NTg5ODQzNzUgNjYuMzI4MTI1Wk0zMzAuNjI1IDgwLjUzNzEwOTM3NUMzMzYuOTcyNjU2MjUgODAuNTM3MTA5Mzc1IDM0MS4zMTgzNTkzNzUgNzcuNTgzMDA3ODEyNSAzNDIuNjYxMTMyODEyNSA3My4wNDE5OTIxODc1TDMzNi4wMjA1MDc4MTI1IDcxLjc5Njg3NUMzMzUuMjM5MjU3ODEyNSA3My44OTY0ODQzNzUgMzMzLjMxMDU0Njg3NSA3NS4wMTk1MzEyNSAzMzAuNzQ3MDcwMzEyNSA3NS4wMTk1MzEyNUMzMjcuMDYwNTQ2ODc1IDc1LjAxOTUzMTI1IDMyNC41NzAzMTI1IDcyLjcyNDYwOTM3NSAzMjQuMzk5NDE0MDYyNSA2OC4yNTY4MzU5Mzc1SDM0My4wNzYxNzE4NzVWNjYuMjA2MDU0Njg3NUMzNDMuMDc2MTcxODc1IDU2Ljg3OTg4MjgxMjUgMzM3LjM4NzY5NTMxMjUgNTIuMzYzMjgxMjUgMzMwLjI1ODc4OTA2MjUgNTIuMzYzMjgxMjVDMzIyLjI3NTM5MDYyNSA1Mi4zNjMyODEyNSAzMTcuMTQ4NDM3NSA1OC4wNzYxNzE4NzUgMzE3LjE0ODQzNzUgNjYuNDk5MDIzNDM3NUMzMTcuMTQ4NDM3NSA3NS4xMTcxODc1IDMyMi4yNzUzOTA2MjUgODAuNTM3MTA5Mzc1IDMzMC42MjUgODAuNTM3MTA5Mzc1Wk0zMjQuNDQ4MjQyMTg3NSA2My42NjY5OTIxODc1QzMyNC43NDEyMTA5Mzc1IDYwLjI5Nzg1MTU2MjUgMzI2Ljg0MDgyMDMxMjUgNTcuODgwODU5Mzc1IDMzMC4zMzIwMzEyNSA1Ny44ODA4NTkzNzVDMzMzLjcyNTU4NTkzNzUgNTcuODgwODU5Mzc1IDMzNS42NTQyOTY4NzUgNjAuMTAyNTM5MDYyNSAzMzYuMDIwNTA3ODEyNSA2My42NjY5OTIxODc1Wk0zNTUuNDA1MjczNDM3NSA0My42MjMwNDY4NzVIMzQ4LjA4MTA1NDY4NzVWODAuMEgzNTUuNDA1MjczNDM3NVpNMzY4Ljk1NTA3ODEyNSA0My42MjMwNDY4NzVIMzYxLjYzMDg1OTM3NVY4MC4wSDM2OC45NTUwNzgxMjVaTTM4Ny4zODc2OTUzMTI1IDgwLjUzNzEwOTM3NUMzOTUuNTkwODIwMzEyNSA4MC41MzcxMDkzNzUgNDAwLjc0MjE4NzUgNzQuODczMDQ2ODc1IDQwMC43NDIxODc1IDY2LjQ3NDYwOTM3NUM0MDAuNzQyMTg3NSA1OC4wMjczNDM3NSAzOTUuNTkwODIwMzEyNSA1Mi4zNjMyODEyNSAzODcuMzg3Njk1MzEyNSA1Mi4zNjMyODEyNUMzNzkuMTYwMTU2MjUgNTIuMzYzMjgxMjUgMzc0LjAzMzIwMzEyNSA1OC4wMjczNDM3NSAzNzQuMDMzMjAzMTI1IDY2LjQ3NDYwOTM3NUMzNzQuMDMzMjAzMTI1IDc0Ljg3MzA0Njg3NSAzNzkuMTYwMTU2MjUgODAuNTM3MTA5Mzc1IDM4Ny4zODc2OTUzMTI1IDgwLjUzNzEwOTM3NVpNMzg3LjM4NzY5NTMxMjUgNzQuNzc1MzkwNjI1QzM4My40ODE0NDUzMTI1IDc0Ljc3NTM5MDYyNSAzODEuNTAzOTA2MjUgNzEuMjEwOTM3NSAzODEuNTAzOTA2MjUgNjYuNDUwMTk1MzEyNUMzODEuNTAzOTA2MjUgNjEuNjE2MjEwOTM3NSAzODMuNDgxNDQ1MzEyNSA1OC4xMjUgMzg3LjM4NzY5NTMxMjUgNTguMTI1QzM5MS4yOTM5NDUzMTI1IDU4LjEyNSAzOTMuMjk1ODk4NDM3NSA2MS42NDA2MjUgMzkzLjI5NTg5ODQzNzUgNjYuNDUwMTk1MzEyNUMzOTMuMjk1ODk4NDM3NSA3MS4yMTA5Mzc1IDM5MS4yOTM5NDUzMTI1IDc0Ljc3NTM5MDYyNSAzODcuMzg3Njk1MzEyNSA3NC43NzUzOTA2MjVaTTQxMS41MzMyMDMxMjUgODAuMEg0MTguOTc5NDkyMTg3NUw0MjIuMDA2ODM1OTM3NSA2OS40Nzc1MzkwNjI1QzQyMi42NjYwMTU2MjUgNjcuMTgyNjE3MTg3NSA0MjMuMzAwNzgxMjUgNjQuMDU3NjE3MTg3NSA0MjMuOTM1NTQ2ODc1IDYxLjE3Njc1NzgxMjVDNDI0LjU3MDMxMjUgNjQuMDMzMjAzMTI1IDQyNS4yMDUwNzgxMjUgNjcuMTU4MjAzMTI1IDQyNS44ODg2NzE4NzUgNjkuNDc3NTM5MDYyNUw0MjguOTE2MDE1NjI1IDgwLjBINDM2LjM2MjMwNDY4NzVMNDQ0LjQ2Nzc3MzQzNzUgNTIuNzA1MDc4MTI1SDQzNi42Nzk2ODc1TDQzNC4zMTE1MjM0Mzc1IDYyLjc4ODA4NTkzNzVDNDMzLjYwMzUxNTYyNSA2NS44ODg2NzE4NzUgNDMyLjg0NjY3OTY4NzUgNjkuMzMxMDU0Njg3NSA0MzIuMTM4NjcxODc1IDczLjM1OTM3NUM0MzEuMzU3NDIxODc1IDY5LjMwNjY0MDYyNSA0MzAuNDc4NTE1NjI1IDY1Ljg2NDI1NzgxMjUgNDI5Ljc5NDkyMTg3NSA2Mi43ODgwODU5Mzc1TDQyNy4zNTM1MTU2MjUgNTIuNzA1MDc4MTI1SDQyMC42MTUyMzQzNzVMNDE4LjEyNSA2Mi43ODgwODU5Mzc1QzQxNy4zOTI1NzgxMjUgNjUuODg4NjcxODc1IDQxNi41MTM2NzE4NzUgNjkuMzU1NDY4NzUgNDE1Ljc1NjgzNTkzNzUgNzMuMzM0OTYwOTM3NUM0MTUuMDI0NDE0MDYyNSA2OS4yODIyMjY1NjI1IDQxNC4xOTQzMzU5Mzc1IDY1LjgzOTg0Mzc1IDQxMy41MzUxNTYyNSA2Mi43ODgwODU5Mzc1TDQxMS4xNjY5OTIxODc1IDUyLjcwNTA3ODEyNUg0MDMuNDc2NTYyNVpNNDczLjY5MTQwNjI1IDgwLjUzNzEwOTM3NUM0ODIuNTI5Mjk2ODc1IDgwLjUzNzEwOTM3NSA0ODcuNzI5NDkyMTg3NSA3Ni4yNjQ2NDg0Mzc1IDQ4Ny43Mjk0OTIxODc1IDY5LjY0ODQzNzVDNDg3LjcyOTQ5MjE4NzUgNjMuNTQ0OTIxODc1IDQ4Mi45OTMxNjQwNjI1IDYwLjQxOTkyMTg3NSA0NzYuODY1MjM0Mzc1IDU5LjAwMzkwNjI1TDQ3My41NjkzMzU5Mzc1IDU4LjE5ODI0MjE4NzVDNDcwLjQ5MzE2NDA2MjUgNTcuNDY1ODIwMzEyNSA0NjcuNzU4Nzg5MDYyNSA1Ni4zMTgzNTkzNzUgNDY3Ljc1ODc4OTA2MjUgNTMuNjA4Mzk4NDM3NUM0NjcuNzU4Nzg5MDYyNSA1MS4xNjY5OTIxODc1IDQ2OS45MDcyMjY1NjI1IDQ5LjQwOTE3OTY4NzUgNDczLjcxNTgyMDMxMjUgNDkuNDA5MTc5Njg3NUM0NzcuNDUxMTcxODc1IDQ5LjQwOTE3OTY4NzUgNDc5Ljc3MDUwNzgxMjUgNTEuMDkzNzUgNDgwLjAzOTA2MjUgNTMuOTk5MDIzNDM3NUg0ODcuMjQxMjEwOTM3NUM0ODcuMTE5MTQwNjI1IDQ3LjYwMjUzOTA2MjUgNDgxLjg0NTcwMzEyNSA0My4xMzQ3NjU2MjUgNDczLjc4OTA2MjUgNDMuMTM0NzY1NjI1QzQ2NS44Nzg5MDYyNSA0My4xMzQ3NjU2MjUgNDYwLjExNzE4NzUgNDcuNTI5Mjk2ODc1IDQ2MC4xMTcxODc1IDU0LjA5NjY3OTY4NzVDNDYwLjExNzE4NzUgNTkuMzk0NTMxMjUgNDYzLjgwMzcxMDkzNzUgNjIuNDk1MTE3MTg3NSA0NjkuOTU2MDU0Njg3NSA2My45ODQzNzVMNDczLjk1OTk2MDkzNzUgNjQuOTg1MzUxNTYyNUM0NzcuOTE1MDM5MDYyNSA2NS45NjE5MTQwNjI1IDQ4MC4yMzQzNzUgNjcuMTA5Mzc1IDQ4MC4yMzQzNzUgNjkuNTk5NjA5Mzc1QzQ4MC4yMzQzNzUgNzIuMzU4Mzk4NDM3NSA0NzcuNTk3NjU2MjUgNzQuMjM4MjgxMjUgNDczLjYxODE2NDA2MjUgNzQuMjM4MjgxMjVDNDY5LjU4OTg0Mzc1IDc0LjIzODI4MTI1IDQ2Ni42MzU3NDIxODc1IDcyLjQwNzIyNjU2MjUgNDY2LjM5MTYwMTU2MjUgNjguNzIwNzAzMTI1SDQ1OS4xNDA2MjVDNDU5LjM2MDM1MTU2MjUgNzYuNDU5OTYwOTM3NSA0NjQuOTUxMTcxODc1IDgwLjUzNzEwOTM3NSA0NzMuNjkxNDA2MjUgODAuNTM3MTA5Mzc1Wk01MDYuNDc5NDkyMTg3NSA1Mi43MDUwNzgxMjVINTAxLjM3Njk1MzEyNVY0Ni4yMTA5Mzc1SDQ5NC4wNTI3MzQzNzVWNTIuNzA1MDc4MTI1SDQ5MC4yOTI5Njg3NVY1OC4yOTU4OTg0Mzc1SDQ5NC4wNTI3MzQzNzVWNzIuNjUxMzY3MTg3NUM0OTQuMDUyNzM0Mzc1IDc3LjY1NjI1IDQ5Ny4wMzEyNSA4MC4zOTA2MjUgNTAyLjUgODAuMzkwNjI1QzUwMy45NjQ4NDM3NSA4MC4zOTA2MjUgNTA1LjYwMDU4NTkzNzUgODAuMjE5NzI2NTYyNSA1MDcuMjM2MzI4MTI1IDc5LjczMTQ0NTMxMjVMNTA2LjE4NjUyMzQzNzUgNzQuMjM4MjgxMjVDNTA1LjY0OTQxNDA2MjUgNzQuMzg0NzY1NjI1IDUwNC40Mjg3MTA5Mzc1IDc0LjU1NTY2NDA2MjUgNTAzLjg2NzE4NzUgNzQuNTU1NjY0MDYyNUM1MDIuMDg0OTYwOTM3NSA3NC41NTU2NjQwNjI1IDUwMS4zNzY5NTMxMjUgNzMuNzUgNTAxLjM3Njk1MzEyNSA3Mi4wMTY2MDE1NjI1VjU4LjI5NTg5ODQzNzVINTA2LjQ3OTQ5MjE4NzVaTTUxMS4yNDAyMzQzNzUgODAuMEg1MTguNTY0NDUzMTI1VjUyLjcwNTA3ODEyNUg1MTEuMjQwMjM0Mzc1Wk01MTQuOTAyMzQzNzUgNDkuMTQwNjI1QzUxNy4wOTk2MDkzNzUgNDkuMTQwNjI1IDUxOC45MzA2NjQwNjI1IDQ3LjQ4MDQ2ODc1IDUxOC45MzA2NjQwNjI1IDQ1LjM4MDg1OTM3NUM1MTguOTMwNjY0MDYyNSA0My4zMDU2NjQwNjI1IDUxNy4wOTk2MDkzNzUgNDEuNjIxMDkzNzUgNTE0LjkwMjM0Mzc1IDQxLjYyMTA5Mzc1QzUxMi42ODA2NjQwNjI1IDQxLjYyMTA5Mzc1IDUxMC44NzQwMjM0Mzc1IDQzLjMwNTY2NDA2MjUgNTEwLjg3NDAyMzQzNzUgNDUuMzgwODU5Mzc1QzUxMC44NzQwMjM0Mzc1IDQ3LjQ4MDQ2ODc1IDUxMi42ODA2NjQwNjI1IDQ5LjE0MDYyNSA1MTQuOTAyMzQzNzUgNDkuMTQwNjI1Wk01MzYuOTk3MDcwMzEyNSA4MC41MzcxMDkzNzVDNTQzLjU0MDAzOTA2MjUgODAuNTM3MTA5Mzc1IDU0OC4xNTQyOTY4NzUgNzYuOTk3MDcwMzEyNSA1NDkuMTc5Njg3NSA3MS4yNTk3NjU2MjVMNTQyLjM2ODE2NDA2MjUgNzAuMDE0NjQ4NDM3NUM1NDEuNzgyMjI2NTYyNSA3Mi45Njg3NSA1MzkuOTAyMzQzNzUgNzQuNzc1MzkwNjI1IDUzNy4wNzAzMTI1IDc0Ljc3NTM5MDYyNUM1MzMuMTY0MDYyNSA3NC43NzUzOTA2MjUgNTMxLjExMzI4MTI1IDcxLjMzMzAwNzgxMjUgNTMxLjExMzI4MTI1IDY2LjQ1MDE5NTMxMjVDNTMxLjExMzI4MTI1IDYxLjUxODU1NDY4NzUgNTMzLjE2NDA2MjUgNTguMTI1IDUzNy4wNzAzMTI1IDU4LjEyNUM1MzkuOTAyMzQzNzUgNTguMTI1IDU0MS43MDg5ODQzNzUgNTkuODgyODEyNSA1NDIuMzE5MzM1OTM3NSA2Mi43MTQ4NDM3NUw1NDkuMTMwODU5Mzc1IDYxLjQ0NTMxMjVDNTQ4LjEwNTQ2ODc1IDU1LjgzMDA3ODEyNSA1NDMuNDY2Nzk2ODc1IDUyLjM2MzI4MTI1IDUzNi45OTcwNzAzMTI1IDUyLjM2MzI4MTI1QzUyOC43Njk1MzEyNSA1Mi4zNjMyODEyNSA1MjMuNjQyNTc4MTI1IDU4LjAyNzM0Mzc1IDUyMy42NDI1NzgxMjUgNjYuNDc0NjA5Mzc1QzUyMy42NDI1NzgxMjUgNzQuODczMDQ2ODc1IDUyOC43Njk1MzEyNSA4MC41MzcxMDkzNzUgNTM2Ljk5NzA3MDMxMjUgODAuNTM3MTA5Mzc1Wk01NTQuMjA4OTg0Mzc1IDgwLjBINTYxLjUzMzIwMzEyNVY3MS4yMzUzNTE1NjI1TDU2My42MzI4MTI1IDY4Ljg2NzE4NzVMNTcxLjI1IDgwLjBINTc5Ljg2ODE2NDA2MjVMNTY5LjE1MDM5MDYyNSA2NC41NDU4OTg0Mzc1TDU3OS4zNTU0Njg3NSA1Mi43MDUwNzgxMjVINTcwLjg4Mzc4OTA2MjVMNTYxLjk0ODI0MjE4NzUgNjMuMjAzMTI1SDU2MS41MzMyMDMxMjVWNDMuNjIzMDQ2ODc1SDU1NC4yMDg5ODQzNzVaTTU4My4wMTc1NzgxMjUgODkuNjY3OTY4NzVDNTg0LjA2NzM4MjgxMjUgOTAuMDgzMDA3ODEyNSA1ODUuODc0MDIzNDM3NSA5MC40MDAzOTA2MjUgNTg3LjgwMjczNDM3NSA5MC40MDAzOTA2MjVDNTkzLjI3MTQ4NDM3NSA5MC40MDAzOTA2MjUgNTk2LjE1MjM0Mzc1IDg3LjY0MTYwMTU2MjUgNTk3LjgxMjUgODMuMjIyNjU2MjVMNjA5LjQwOTE3OTY4NzUgNTIuNzA1MDc4MTI1SDYwMS43MTg3NUw1OTYuOTMzNTkzNzUgNjYuODY1MjM0Mzc1QzU5Ni4xNTIzNDM3NSA2OS4yMDg5ODQzNzUgNTk1LjUxNzU3ODEyNSA3MS41NTI3MzQzNzUgNTk0Ljk1NjA1NDY4NzUgNzMuOTk0MTQwNjI1QzU5NC40NDMzNTkzNzUgNzEuNTc3MTQ4NDM3NSA1OTMuOTU1MDc4MTI1IDY5LjIzMzM5ODQzNzUgNTkzLjIyMjY1NjI1IDY2Ljg2NTIzNDM3NUw1ODguNjMyODEyNSA1Mi43MDUwNzgxMjVINTgwLjg0NDcyNjU2MjVMNTkxLjA5ODYzMjgxMjUgODAuMDczMjQyMTg3NUw1OTAuOTAzMzIwMzEyNSA4MS41MzgwODU5Mzc1QzU5MC41ODU5Mzc1IDg0LjI3MjQ2MDkzNzUgNTg4LjU1OTU3MDMxMjUgODUuMTc1NzgxMjUgNTg1LjYwNTQ2ODc1IDg0LjM3MDExNzE4NzVMNTg0LjcwMjE0ODQzNzUgODQuMTUwMzkwNjI1WiIvPgo8L3N2Zz4K" alt="Koha Yellow Sticky logo" width="360"></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band" style="padding-block:22px"><div class="wrap">
+  <a class="brand" href="https://koha.pro/plugins/">koha<span>.pro</span></a>
+  <span>Community tools made possible by <a href="https://lightwavelibrary.com/">Lightwave Library</a></span>
+  <a href="#main">Back to top ↑</a>
+</div></footer>
+</body>
+</html>

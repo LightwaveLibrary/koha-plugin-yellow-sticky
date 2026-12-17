@@ -71,6 +71,12 @@ see, add and remove notes. That is checked by Koha's REST API on every request.
 real script on it and a pretend API kept in the browser. Open it in any browser, and use its
 language menu to see each translation.
 
+## Promotional page
+
+`site/` holds the plugin's page for the koha.pro family, with the live demo built in.
+`python3 site/build.py` rebuilds it after `demo/build.sh`; then host `site/index.html` and
+`site/demo.html` side by side.
+
 ## Develop
 
 ```

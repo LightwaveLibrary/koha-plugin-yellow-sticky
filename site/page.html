@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koha Yellow Sticky</title>
+<meta name="claude:search" content="Promotional page for Koha Yellow Sticky, a Koha library system plugin that puts shared yellow sticky notes on the staff home page. Visitors can try a live demo of the notes, see how adding, reading and peeling off a note works, the six languages, and install steps. Bright sticky-note yellow with navy text and a cartoon sticky-note mascot named Stickley; a product landing page in the koha.pro plugin family.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --paper:#ffe94d;--paper2:#fff59a;--deep:#f2d22a;
+  --navy:#002f65;--ink:light-dark(#142033,#e9eef6);--muted:light-dark(#4d5b70,#a9b6c8);
+  --bg:light-dark(#ffffff,#0b1a2e);--wash:light-dark(#f3f7fc,#10233c);--line:light-dark(#d7e0eb,#22395a);
+  --hero:light-dark(#ffe94d,#132b4a);--hero-ink:light-dark(#002f65,#fff6b0);--hero-muted:light-dark(#3d4a1a,#c9d3e2);
+  --pencil:#ff7a2e;--hand:"Caveat","Segoe Print","Bradley Hand",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+img,svg{max-width:100%}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+code,pre{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{overflow-x:auto;background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0 0}
+code{overflow-wrap:anywhere}
+
+/* top bar, as on every koha.pro page */
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
+.brand{font-weight:800;font-size:20px;text-decoration:none;letter-spacing:-.01em}
+.brand span{color:#7ec9ff}
+.by{font-size:13px;opacity:.8}
+.top nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}
+.top nav a{text-decoration:none;opacity:.9;padding:6px 0}
+.top nav a:hover,.top nav a:focus-visible{opacity:1;text-decoration:underline}
+
+/* hero */
+.hero{background:var(--hero);color:var(--hero-ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:10px 0 16px;letter-spacing:-.02em;font-weight:800}
+.kicker{font-size:15px;font-weight:600}
+.lede{font-size:18px;color:var(--hero-muted);max-width:34em;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:24px 0}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-size:26px;line-height:1.1}
+.stats span{font-size:13px;color:var(--hero-muted)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font-weight:600;text-decoration:none;border:2px solid var(--hero-ink)}
+.btn.main{background:var(--hero-ink);color:var(--hero)}
+.btn:focus-visible{outline:3px solid var(--pencil);outline-offset:3px}
+
+.stage{position:relative;padding:28px 0 0 0}
+.win{position:relative;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.08),0 24px 50px -12px rgba(30,25,0,.45)}
+.win .bar{display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;background:#e8e8e6;color:#555;font-size:13px}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#d0d0cc;display:block}
+.win .bar span{margin-left:10px;background:#fff;border-radius:6px;padding:2px 12px;flex:1;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win iframe{display:block;width:100%;height:clamp(380px,46vw,520px);border:0;background:#f3f4f4}
+.stickley{position:absolute;width:clamp(96px,12vw,150px);left:-46px;bottom:-34px;z-index:2;filter:drop-shadow(0 8px 10px rgba(40,30,0,.25))}
+.try{font-family:var(--hand);font-size:24px;line-height:1;position:absolute;top:-6px;right:8px;transform:rotate(-3deg)}
+
+/* steps */
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px}
+.sub{color:var(--muted);font-size:17px;max-width:44em;margin:0 0 32px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.steps li{display:flex;flex-direction:column;gap:10px}
+.pic{height:150px;border-radius:10px;background:var(--wash);position:relative;overflow:hidden}
+.steps h3{margin:6px 0 0;font-size:19px}
+.steps p{margin:0;color:var(--muted)}
+.note{position:absolute;background:linear-gradient(160deg,var(--paper2),var(--paper) 55%,var(--deep));color:#3b3510;font:700 19px/1.1 var(--hand);padding:10px;box-shadow:0 6px 10px -4px rgba(60,50,0,.35);clip-path:polygon(0 0,100% 0,100% 78%,78% 100%,0 100%)}
+.btnmini{position:absolute;left:18px;bottom:22px;background:linear-gradient(var(--paper2),var(--paper));color:#3b3510;border:1px solid #e3c923;border-radius:5px;padding:8px 12px;font-weight:600;font-size:14px}
+.menu{position:absolute;left:18px;top:18px;right:60%;display:grid;gap:9px}
+.menu b{display:block;height:9px;border-radius:5px;background:var(--line)}
+.fleck{position:absolute;background:var(--paper);width:8px;height:8px}
+
+/* details */
+.detail{background:var(--wash)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
+.facts h3{font-size:18px;margin:0 0 6px}
+.facts p{margin:0;color:var(--muted)}
+.facts big{display:block;font-size:44px;font-weight:800;line-height:1;color:var(--navy);margin-bottom:8px}
+:root[data-theme=dark] .facts big{color:var(--paper)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .facts big{color:var(--paper)}}
+
+/* languages */
+.langs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.lang{background:linear-gradient(160deg,var(--paper2),var(--paper) 55%,var(--deep));color:#3b3510;padding:14px 14px 22px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;clip-path:polygon(0 0,100% 0,100% 82%,84% 100%,0 100%);box-shadow:0 8px 12px -6px rgba(60,50,0,.4)}
+.lang:nth-child(odd){transform:rotate(-1.6deg)}.lang:nth-child(even){transform:rotate(1.2deg)}
+.lang q{font:700 23px/1.05 var(--hand);quotes:none}
+.lang span{font-size:13px;font-weight:600}
+.note-small{color:var(--muted);font-size:14px;margin:22px 0 0}
+
+/* install */
+.install .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px)}
+.install ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:18px}
+.install ol li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+.install ol li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+:root[data-theme=dark] .install ol li::before{background:var(--paper);color:#3b3510}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .install ol li::before{background:var(--paper);color:#3b3510}}
+.install h3{margin:8px 0 4px;font-size:18px}
+.install p{margin:0;color:var(--muted)}
+.req{background:var(--wash);border-radius:12px;padding:22px 24px;align-self:start}
+.req h3{margin:0 0 10px;font-size:18px}
+.req ul{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:6px}
+
+/* mascot */
+.meet{background:var(--hero);color:var(--hero-ink)}
+.meet .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,56px);align-items:center}
+.meet p{font-size:18px;color:var(--hero-muted);max-width:36em}
+.meet .logo{margin-top:20px;background:#fff;border-radius:12px;padding:16px 20px;display:inline-block}
+
+footer{background:var(--navy);color:#fff;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+footer .brand{font-size:18px}
+
+@media (max-width:900px){
+  .hero .wrap,.install .wrap,.meet .wrap{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .langs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stickley{left:auto;right:-8px;bottom:-30px}
+  .meet svg{max-width:220px}
+}
+@media (max-width:560px){
+  .steps,.facts{grid-template-columns:minmax(0,1fr)}
+  .langs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top nav{margin-left:0}
+  .win iframe{height:440px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://koha.pro/plugins/">koha<span>.pro</span></a>
+  <span class="by">Made possible by Lightwave Library</span>
+  <nav aria-label="On this page">
+    <a href="#how">How it works</a><a href="#languages">Languages</a><a href="#install">Install</a><a href="#stickley">Stickley</a><a href="https://koha.pro/plugins/">← All plugins</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<section class="hero band"><div class="wrap">
+  <div>
+    <div class="kicker">Staff notes · v0.2.0 · Open source</div>
+    <h1>Yellow sticky notes for the Koha staff home page</h1>
+    <p class="lede">Stick a note up for the whole staff, right on the screen everyone opens first. It hangs in the top right corner, curled like real paper, until someone reads it and peels it off.</p>
+    <div class="stats">
+      <div><b>v0.2.0</b><span>latest version</span></div>
+      <div><b>24.05+</b><span>Koha version</span></div>
+      <div><b>10</b><span>notes on the board</span></div>
+      <div><b>6</b><span>languages</span></div>
+    </div>
+    <div class="btns">
+      <a class="btn main" href="https://github.com/LightwaveLibrary/koha-plugin-yellow-sticky/releases/latest">Download KPZ</a>
+      <a class="btn" href="https://github.com/LightwaveLibrary/koha-plugin-yellow-sticky">View on GitHub</a>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="try">Try it! Click a note ↓</div>
+    <div class="win">
+      <div class="bar"><i></i><i></i><i></i><span>Koha staff home page · demo</span></div>
+      <iframe src="demo.html" title="Live demo of Koha Yellow Sticky on a stand-in Koha home page" loading="eager"></iframe>
+    </div>
+    <svg class="stickley" viewBox="0 0 256 240" role="img" aria-label="Stickley, the Koha Yellow Sticky mascot">%%STICKLEY%%</svg>
+  </div>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>Read it, then peel it off</h2>
+  <p class="sub">Four moves, no training. The demo above is the plugin's real script running on a stand-in for the Koha home page.</p>
+  <ol class="steps">
+    <li><div class="pic" aria-hidden="true"><div class="menu"><b></b><b></b><b></b><b style="width:70%"></b></div><span class="btnmini">Add a sticky note</span></div>
+      <h3>Add a note</h3><p>A yellow button sits at the bottom of the main menu. Write on a blank sticky and click Stick it.</p></li>
+    <li><div class="pic" aria-hidden="true"><div class="menu"><b></b><b></b><b></b></div>
+      <div class="note" style="right:26px;top:28px;width:84px;height:84px;transform:rotate(3deg)"></div>
+      <div class="note" style="right:18px;top:16px;width:84px;height:84px;transform:rotate(-2deg)">Key's in the drawer</div></div>
+      <h3>It sticks to the corner</h3><p>Every staff member sees it in the top right. New notes go on top, older ones peek out below.</p></li>
+    <li><div class="pic" aria-hidden="true"><div class="note" style="left:50%;top:50%;width:120px;height:110px;transform:translate(-50%,-50%);font-size:22px">Storytime moved to Saturday!</div></div>
+      <h3>Click to read</h3><p>The note zooms to the middle of the screen, big enough to read, with who wrote it and when.</p></li>
+    <li><div class="pic" aria-hidden="true">%%FLECKS%%<div class="note" style="left:50%;top:50%;width:120px;height:110px;transform:translate(-50%,-50%) scale(1.06) rotate(3deg);opacity:.35;filter:blur(3px)"></div></div>
+      <h3>Click again, it's gone</h3><p>The note dissolves into flecks of paper and is deleted for everyone. Esc puts it back instead.</p></li>
+  </ol>
+</div></section>
+
+<section class="band detail"><div class="wrap">
+  <h2>Small on purpose</h2>
+  <p class="sub">A board for quick notes between shifts, not another system to manage.</p>
+  <div class="facts">
+    <div><big>10</big><h3>Notes at most</h3><p>When the board is full, the button says so until someone reads and removes one.</p></div>
+    <div><big>500</big><h3>Characters a note</h3><p>Room for a message, short enough to stay a sticky note.</p></div>
+    <div><big>1</big><h3>Shared board</h3><p>Every library and every staff member sees the same notes. Anyone can peel one off.</p></div>
+    <div><h3>Only on the home page</h3><p>Notes never cover circulation, cataloging or any other Koha screen.</p></div>
+    <div><h3>Staff only</h3><p>Any staff member with the basic catalogue permission can use it. Koha's REST API checks every request.</p></div>
+    <div><h3>No images, no libraries</h3><p>The paper, curl and dissolve are pure CSS. Motion is turned down for anyone who asks their computer for less.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="languages"><div class="wrap">
+  <h2>Six languages, picked by Koha</h2>
+  <p class="sub">The notes follow each staff member's Koha language, with nothing to set up. The same six languages as Koha OfflinePlus.</p>
+  <div class="langs">%%LANGS%%</div>
+  <p class="note-small">The Spanish, French, Welsh, Scottish Gaelic and Irish text is a draft waiting for review by native speakers.</p>
+</div></section>
+
+<section class="band install detail" id="install"><div class="wrap">
+  <div>
+    <h2>Install in a few minutes</h2>
+    <p class="sub">A standard Koha plugin. Upload it like any other .kpz.</p>
+    <ol>
+      <li><div><h3>Download the .kpz</h3><p>Get <code>koha-yellow-sticky-0.2.0.kpz</code> from the <a href="https://github.com/LightwaveLibrary/koha-plugin-yellow-sticky/releases/latest">latest release</a>.</p></div></li>
+      <li><div><h3>Upload it to Koha</h3><p>Administration › Manage plugins › Upload plugin. Plugins need <code>enable_plugins</code> on in <code>koha-conf.xml</code>.</p></div></li>
+      <li><div><h3>Restart Plack</h3><p>Koha reads plugin API routes when it starts, so restart it once:</p><pre><code>koha-plack --restart &lt;instance&gt;</code></pre></div></li>
+      <li><div><h3>Open the staff home page</h3><p>The yellow button is at the bottom of the main menu. Stick up the first note.</p></div></li>
+    </ol>
+  </div>
+  <div class="req">
+    <h3>Good to know</h3>
+    <ul>
+      <li>Requires Koha 24.05 or later.</li>
+      <li>Uploading a newer .kpz keeps every note on the board.</li>
+      <li>Uninstalling deletes the notes table.</li>
+      <li>Notes are stored in one plugin table in Koha's own database.</li>
+      <li>Open source, with tests run against MariaDB on every change.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band meet" id="stickley"><div class="wrap">
+  <svg viewBox="0 0 256 240" role="img" aria-label="Stickley waving">%%STICKLEY%%</svg>
+  <div>
+    <h2>Meet Stickley</h2>
+    <p>Stickley is the plugin's mascot: a cheerful sticky note with a curled corner, waving with one hand and holding a pencil in the other, always ready to take a message.</p>
+    <div class="logo"><img src="data:image/svg+xml;base64,%%LOGO%%" alt="Koha Yellow Sticky logo" width="360"></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band" style="padding-block:22px"><div class="wrap">
+  <a class="brand" href="https://koha.pro/plugins/">koha<span>.pro</span></a>
+  <span>Community tools made possible by <a href="https://lightwavelibrary.com/">Lightwave Library</a></span>
+  <a href="#main">Back to top ↑</a>
+</div></footer>
+</body>
+</html>
