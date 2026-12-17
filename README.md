@@ -39,8 +39,6 @@ Requires Koha 24.05 or later.
    with `plugin/build.sh` (it writes `dist/koha-yellow-sticky-<version>.kpz`).
 2. In Koha, make sure plugins are enabled (`enable_plugins` in `koha-conf.xml`).
 3. Go to **Administration › Manage plugins › Upload plugin** and upload the `.kpz`.
-4. Restart Koha's Plack (`koha-plack --restart <instance>`) so the notes API is picked up.
-   Koha only reads plugin API routes when it starts.
 
 Uploading a newer `.kpz` over an installed plugin keeps every note on the board.
 Uninstalling the plugin deletes its notes.
