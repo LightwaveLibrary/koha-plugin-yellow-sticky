@@ -63,7 +63,8 @@ subtest 'the script on the page' => sub {
     my @ends = $html =~ m{</script}gi;
     is scalar @ends, 1, 'only one </script>, at the end';
     like $html, qr{"api":"/api/v1/contrib/yellowsticky/notes"}, 'tells the script where the API is';
-    like $html, qr{"max":10}, 'and the limit';
+    like $html, qr{"max":10\b}, "and the limit, as a number";
+    like $html, qr{"max_length":500\b}, "and the length, as a number";
     like $html, qr{main_intranet-main}, 'the script checks it is on the home page';
 };
 

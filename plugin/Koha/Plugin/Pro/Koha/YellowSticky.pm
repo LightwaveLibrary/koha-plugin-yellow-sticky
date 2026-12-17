@@ -44,8 +44,8 @@ sub intranet_js {
     my ($self) = @_;
     my $setup = JSON->new->canonical->encode( {
         api        => '/api/v1/contrib/' . $self->api_namespace . '/notes',
-        max        => $Koha::Plugin::Pro::Koha::YellowSticky::Notes::MAX_NOTES,
-        max_length => $Koha::Plugin::Pro::Koha::YellowSticky::Notes::MAX_LENGTH,
+        max        => 0 + $Koha::Plugin::Pro::Koha::YellowSticky::Notes::MAX_NOTES,
+        max_length => 0 + $Koha::Plugin::Pro::Koha::YellowSticky::Notes::MAX_LENGTH,
         css        => $self->_asset('sticky.css'),
     } );
     my $js = $self->_asset('sticky.js');
