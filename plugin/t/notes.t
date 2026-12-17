@@ -65,7 +65,20 @@ subtest 'the script on the page' => sub {
     like $html, qr{"api":"/api/v1/contrib/yellowsticky/notes"}, 'tells the script where the API is';
     like $html, qr{"max":10\b}, "and the limit, as a number";
     like $html, qr{"max_length":500\b}, "and the length, as a number";
+    like $html, qr{"i18n":\{"cy":\{}, 'and every language';
+    my ($setup) = $html =~ /^window\.YellowStickySetup = (.*);$/m;
+    my $cfg = JSON->new->decode($setup);
+    is $cfg->{i18n}{es}{cancel}, 'Cancelar', 'translated';
+    is $cfg->{i18n}{es}{note_label}, 'Nota adhesiva: {text}', 'as characters, not bytes';
     like $html, qr{main_intranet-main}, 'the script checks it is on the home page';
+};
+
+subtest 'the script and styles are plain ASCII' => sub {
+    # Koha joins them into a page of characters, so any other byte would come out garbled.
+    # Text with accents belongs in the i18n catalogues.
+    for my $f (qw(sticky.js sticky.css)) {
+        unlike slurp("$DIR/$f"), qr/[^\x00-\x7F]/, $f;
+    }
 };
 
 subtest 'version' => sub {

@@ -7,8 +7,9 @@ use C4::Context;
 use JSON qw(decode_json);
 
 use Koha::Plugin::Pro::Koha::YellowSticky::Notes;
+use Koha::Plugin::Pro::Koha::YellowSticky::I18N;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.2.0';
 
 our $metadata = {
     name            => 'Koha Yellow Sticky',
@@ -47,12 +48,23 @@ sub intranet_js {
         max        => 0 + $Koha::Plugin::Pro::Koha::YellowSticky::Notes::MAX_NOTES,
         max_length => 0 + $Koha::Plugin::Pro::Koha::YellowSticky::Notes::MAX_LENGTH,
         css        => $self->_asset('sticky.css'),
+        i18n       => _catalogues(),
     } );
     my $js = $self->_asset('sticky.js');
     # Keep a "</script>" inside the text from ending the tag early.
     s{</}{<\\/}g for $setup;
     s{</script}{<\\/script}gi for $js;
     return qq{<script>\nwindow.YellowStickySetup = $setup;\n$js\n</script>};
+}
+
+# Every shipped language, each already filled in with English where it has gaps. The script
+# picks one from the page's <html lang>, which Koha sets to the staff member's language.
+my $CATALOGUES;
+sub _catalogues {
+    return $CATALOGUES //= {
+        map { $_->{code} => Koha::Plugin::Pro::Koha::YellowSticky::I18N->new( $_->{code} )->table }
+            @{ Koha::Plugin::Pro::Koha::YellowSticky::I18N::languages() }
+    };
 }
 
 # ---------------------------------------------------------------- REST API

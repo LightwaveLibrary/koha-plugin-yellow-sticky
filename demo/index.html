@@ -34,7 +34,12 @@
 <div id="sub-header"><input placeholder="Check out: enter patron card number or partial name"></div>
 <div class="demo-banner">Demo: a stand-in for the Koha staff home page. Notes are kept only in this browser.
   <button type="button" onclick="localStorage.removeItem('ys-demo-notes'); location.reload()">Start over</button>
-  <button type="button" onclick="ysDemoFill()">Fill the board</button></div>
+  <button type="button" onclick="ysDemoFill()">Fill the board</button>
+  <label style="margin-left:12px">Koha language
+    <select onchange="localStorage.setItem('ys-demo-lang', this.value); location.reload()" id="ys-demo-lang">
+      <option value="en">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option>
+      <option value="cy-GB">Cymraeg</option><option value="gd">Gàidhlig</option><option value="ga">Gaeilge</option>
+    </select></label></div>
 <div id="container-main">
   <div class="row">
     <div class="col-sm-3">
@@ -56,6 +61,12 @@
   </div>
 </div>
 <script>
+// Koha sets <html lang> to the staff member's language; the demo lets you pick it.
+(function () {
+  var l = localStorage.getItem('ys-demo-lang') || 'en';
+  document.documentElement.lang = l;
+  document.getElementById('ys-demo-lang').value = l;
+})();
 // A pretend Koha REST API for the plugin's endpoints, kept in localStorage.
 (function () {
   var KEY = 'ys-demo-notes';
@@ -93,7 +104,7 @@
 })();
 </script>
 <script>
-window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,"max_length":500,"css":"/* Koha Yellow Sticky. Everything is scoped under .ys- so nothing in Koha's own pages changes. */\n\n:root {\n  --ys-paper: #fff27a;\n  --ys-paper-deep: #f7df3c;\n  --ys-paper-light: #fff9b8;\n  --ys-ink: #3b3510;\n  --ys-hand: \"Segoe Print\", \"Bradley Hand\", \"Marker Felt\", \"Comic Sans MS\", \"Chalkboard SE\", cursive;\n}\n\n/* ---------------------------------------------------------------- the button on the main menu */\n\n.ys-add-row { margin-top: 1rem; }\n\n.ys-add {\n  display: inline-flex;\n  align-items: center;\n  gap: .55rem;\n  padding: .6rem 1.1rem .6rem .8rem;\n  border: 1px solid #e3c923;\n  border-radius: 4px;\n  background: linear-gradient(180deg, var(--ys-paper-light), var(--ys-paper) 55%, var(--ys-paper-deep));\n  color: var(--ys-ink);\n  font-weight: 600;\n  font-size: 1rem;\n  box-shadow: 0 2px 4px rgba(90, 75, 0, .18);\n  cursor: pointer;\n  transition: transform .15s ease, box-shadow .15s ease;\n}\n.ys-add:hover, .ys-add:focus-visible { transform: translateY(-1px) rotate(-.6deg); box-shadow: 0 5px 10px rgba(90, 75, 0, .25); }\n.ys-add:focus-visible { outline: 2px solid #8a7400; outline-offset: 2px; }\n.ys-add[disabled] { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }\n.ys-add svg { width: 1.25em; height: 1.25em; flex: none; }\n\n.ys-toast {\n  display: inline-block;\n  margin-left: .75rem;\n  color: #a12b00;\n  font-size: .9rem;\n}\n\n/* ---------------------------------------------------------------- the paper itself */\n\n.ys-paper {\n  position: relative;\n  box-sizing: border-box;\n  color: var(--ys-ink);\n  font-family: var(--ys-hand);\n  text-align: left;\n  /* The bottom right corner is cut away for the curl to sit in. */\n  background-image:\n    linear-gradient(180deg, rgba(0, 0, 0, .045), rgba(0, 0, 0, 0) 14%),            /* the sticky strip */\n    linear-gradient(170deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 40%),  /* light on the paper */\n    linear-gradient(to top left, transparent var(--ys-curl), var(--ys-paper-deep) var(--ys-curl), var(--ys-paper) 45%);  /* paper, lifting at the curl */\n  filter: drop-shadow(0 1px 1px rgba(60, 50, 0, .25)) drop-shadow(0 7px 7px rgba(60, 50, 0, .22));\n  --ys-curl: 26px;\n}\n/* The curl: the corner of the paper lifting off and folding back. */\n.ys-paper::after {\n  content: \"\";\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: calc(var(--ys-curl) * 1.414);\n  height: calc(var(--ys-curl) * 1.414);\n  background: linear-gradient(to bottom right, var(--ys-paper-light) 0%, var(--ys-paper-deep) 46%, rgba(80, 60, 0, .35) 50%, transparent 51%);\n  border-bottom-right-radius: 40% 60%;\n  pointer-events: none;\n}\n\n/* ---------------------------------------------------------------- the stack in the corner */\n\n.ys-board {\n  position: fixed;\n  top: var(--ys-top, 96px);\n  right: 32px;\n  width: 190px;\n  height: 190px;\n  z-index: 1030;\n}\n\n.ys-note {\n  position: absolute;\n  inset: 0;\n  margin: 0;\n  padding: 16px 16px 26px;\n  border: 0;\n  width: 100%;\n  height: 100%;\n  font-size: 16px;\n  line-height: 1.3;\n  cursor: zoom-in;\n  transform: translate(var(--ys-dx, 0), var(--ys-dy, 0)) rotate(var(--ys-r, 0deg));\n  transition: transform .25s ease;\n  appearance: none;\n  -webkit-appearance: none;\n}\n.ys-note:hover { transform: translate(var(--ys-dx, 0), var(--ys-dy, 0)) rotate(calc(var(--ys-r, 0deg) * .4)) translateY(-3px); }\n.ys-note:focus-visible { outline: 2px dashed #8a7400; outline-offset: 4px; }\n.ys-note .ys-text {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 6;\n  overflow: hidden;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.ys-note.ys-hidden { visibility: hidden; }\n\n/* How many are on the board, when there is more than one. */\n.ys-count {\n  position: absolute;\n  top: -9px;\n  right: -9px;\n  min-width: 22px;\n  height: 22px;\n  padding: 0 6px;\n  border-radius: 11px;\n  background: #6b5a00;\n  color: #fff;\n  font: 600 12px/22px system-ui, sans-serif;\n  text-align: center;\n  z-index: 20;\n  pointer-events: none;\n}\n\n/* ---------------------------------------------------------------- a note up close, and the add form */\n\n.ys-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 1060;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(25, 25, 25, .38);\n  -webkit-backdrop-filter: blur(2px);\n  backdrop-filter: blur(2px);\n}\n\n.ys-big {\n  width: min(460px, 88vw);\n  min-height: min(460px, 88vw);\n  max-height: 86vh;\n  display: flex;\n  flex-direction: column;\n  padding: 34px 34px 46px;\n  font-size: 23px;\n  line-height: 1.4;\n  --ys-curl: 48px;\n  transform-origin: center;\n}\n.ys-big .ys-text {\n  flex: 1;\n  overflow: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.ys-big .ys-by {\n  margin-top: 18px;\n  font-size: 15px;\n  opacity: .75;\n}\n.ys-big.ys-open { cursor: pointer; }\n.ys-hint {\n  position: fixed;\n  left: 0;\n  right: 0;\n  bottom: 22px;\n  text-align: center;\n  color: #fff;\n  font: 14px system-ui, sans-serif;\n  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);\n  pointer-events: none;\n}\n\n.ys-big textarea {\n  flex: 1;\n  width: 100%;\n  min-height: 240px;\n  border: 0;\n  padding: 0;\n  resize: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  outline: none;\n}\n.ys-form-foot {\n  display: flex;\n  margin-right: 34px;\n  align-items: center;\n  gap: 10px;\n  margin-top: 14px;\n  font: 14px system-ui, sans-serif;\n}\n.ys-form-foot .ys-left { margin-right: auto; opacity: .7; }\n.ys-form-foot .ys-left.ys-over { color: #a12b00; opacity: 1; }\n.ys-form-foot button {\n  border: 1px solid rgba(80, 60, 0, .35);\n  border-radius: 4px;\n  padding: 6px 14px;\n  background: rgba(255, 255, 255, .55);\n  color: var(--ys-ink);\n  font: 600 14px system-ui, sans-serif;\n  cursor: pointer;\n}\n.ys-form-foot button.ys-save { background: #6b5a00; border-color: #6b5a00; color: #fff; }\n.ys-form-foot button[disabled] { opacity: .5; cursor: not-allowed; }\n.ys-form-error { color: #a12b00; font: 14px system-ui, sans-serif; margin-top: 8px; }\n\n/* Flecks of paper the note dissolves into. */\n.ys-fleck {\n  position: fixed;\n  z-index: 1070;\n  width: 9px;\n  height: 9px;\n  background: var(--ys-paper);\n  pointer-events: none;\n}\n\n@media (max-width: 767px) {\n  .ys-board { width: 130px; height: 130px; right: 16px; }\n  .ys-note { font-size: 13px; padding: 10px 10px 18px; --ys-curl: 18px; }\n  .ys-note .ys-text { -webkit-line-clamp: 5; }\n}\n\n@media print {\n  .ys-board, .ys-overlay, .ys-add-row { display: none !important; }\n}\n"};
+window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,"max_length":500,"css":"/* Koha Yellow Sticky. Everything is scoped under .ys- so nothing in Koha's own pages changes. */\n\n:root {\n  --ys-paper: #fff27a;\n  --ys-paper-deep: #f7df3c;\n  --ys-paper-light: #fff9b8;\n  --ys-ink: #3b3510;\n  --ys-hand: \"Segoe Print\", \"Bradley Hand\", \"Marker Felt\", \"Comic Sans MS\", \"Chalkboard SE\", cursive;\n}\n\n/* ---------------------------------------------------------------- the button on the main menu */\n\n.ys-add-row { margin-top: 1rem; }\n\n.ys-add {\n  display: inline-flex;\n  align-items: center;\n  gap: .55rem;\n  padding: .6rem 1.1rem .6rem .8rem;\n  border: 1px solid #e3c923;\n  border-radius: 4px;\n  background: linear-gradient(180deg, var(--ys-paper-light), var(--ys-paper) 55%, var(--ys-paper-deep));\n  color: var(--ys-ink);\n  font-weight: 600;\n  font-size: 1rem;\n  box-shadow: 0 2px 4px rgba(90, 75, 0, .18);\n  cursor: pointer;\n  transition: transform .15s ease, box-shadow .15s ease;\n}\n.ys-add:hover, .ys-add:focus-visible { transform: translateY(-1px) rotate(-.6deg); box-shadow: 0 5px 10px rgba(90, 75, 0, .25); }\n.ys-add:focus-visible { outline: 2px solid #8a7400; outline-offset: 2px; }\n.ys-add[disabled] { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }\n.ys-add svg { width: 1.25em; height: 1.25em; flex: none; }\n\n.ys-toast {\n  display: inline-block;\n  margin-left: .75rem;\n  color: #a12b00;\n  font-size: .9rem;\n}\n\n/* ---------------------------------------------------------------- the paper itself */\n\n.ys-paper {\n  position: relative;\n  box-sizing: border-box;\n  color: var(--ys-ink);\n  font-family: var(--ys-hand);\n  text-align: left;\n  /* The bottom right corner is cut away for the curl to sit in. */\n  background-image:\n    linear-gradient(180deg, rgba(0, 0, 0, .045), rgba(0, 0, 0, 0) 14%),            /* the sticky strip */\n    linear-gradient(170deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 40%),  /* light on the paper */\n    linear-gradient(to top left, transparent var(--ys-curl), var(--ys-paper-deep) var(--ys-curl), var(--ys-paper) 45%);  /* paper, lifting at the curl */\n  filter: drop-shadow(0 1px 1px rgba(60, 50, 0, .25)) drop-shadow(0 7px 7px rgba(60, 50, 0, .22));\n  --ys-curl: 26px;\n}\n/* The curl: the corner of the paper lifting off and folding back. */\n.ys-paper::after {\n  content: \"\";\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: calc(var(--ys-curl) * 1.414);\n  height: calc(var(--ys-curl) * 1.414);\n  background: linear-gradient(to bottom right, var(--ys-paper-light) 0%, var(--ys-paper-deep) 46%, rgba(80, 60, 0, .35) 50%, transparent 51%);\n  border-bottom-right-radius: 40% 60%;\n  pointer-events: none;\n}\n\n/* ---------------------------------------------------------------- the stack in the corner */\n\n.ys-board {\n  position: fixed;\n  top: var(--ys-top, 96px);\n  right: 32px;\n  width: 190px;\n  height: 190px;\n  z-index: 1030;\n}\n\n.ys-note {\n  position: absolute;\n  inset: 0;\n  margin: 0;\n  padding: 16px 16px 26px;\n  border: 0;\n  width: 100%;\n  height: 100%;\n  font-size: 16px;\n  line-height: 1.3;\n  cursor: zoom-in;\n  transform: translate(var(--ys-dx, 0), var(--ys-dy, 0)) rotate(var(--ys-r, 0deg));\n  transition: transform .25s ease;\n  appearance: none;\n  -webkit-appearance: none;\n}\n.ys-note:hover { transform: translate(var(--ys-dx, 0), var(--ys-dy, 0)) rotate(calc(var(--ys-r, 0deg) * .4)) translateY(-3px); }\n.ys-note:focus-visible { outline: 2px dashed #8a7400; outline-offset: 4px; }\n.ys-note .ys-text {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 6;\n  overflow: hidden;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.ys-note.ys-hidden { visibility: hidden; }\n\n/* How many are on the board, when there is more than one. */\n.ys-count {\n  position: absolute;\n  top: -9px;\n  right: -9px;\n  min-width: 22px;\n  height: 22px;\n  padding: 0 6px;\n  border-radius: 11px;\n  background: #6b5a00;\n  color: #fff;\n  font: 600 12px/22px system-ui, sans-serif;\n  text-align: center;\n  z-index: 20;\n  pointer-events: none;\n}\n\n/* ---------------------------------------------------------------- a note up close, and the add form */\n\n.ys-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 1060;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(25, 25, 25, .38);\n  -webkit-backdrop-filter: blur(2px);\n  backdrop-filter: blur(2px);\n}\n\n.ys-big {\n  width: min(460px, 88vw);\n  min-height: min(460px, 88vw);\n  max-height: 86vh;\n  display: flex;\n  flex-direction: column;\n  padding: 34px 34px 46px;\n  font-size: 23px;\n  line-height: 1.4;\n  --ys-curl: 48px;\n  transform-origin: center;\n}\n.ys-big .ys-text {\n  flex: 1;\n  overflow: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.ys-big .ys-by {\n  margin-top: 18px;\n  font-size: 15px;\n  opacity: .75;\n}\n.ys-big.ys-open { cursor: pointer; }\n.ys-hint {\n  position: fixed;\n  left: 0;\n  right: 0;\n  bottom: 22px;\n  text-align: center;\n  color: #fff;\n  font: 14px system-ui, sans-serif;\n  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);\n  pointer-events: none;\n}\n\n.ys-big textarea {\n  flex: 1;\n  width: 100%;\n  min-height: 240px;\n  border: 0;\n  padding: 0;\n  resize: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  outline: none;\n}\n.ys-form-foot {\n  display: flex;\n  margin-right: 34px;\n  align-items: center;\n  gap: 10px;\n  margin-top: 14px;\n  font: 14px system-ui, sans-serif;\n}\n.ys-form-foot .ys-left { margin-right: auto; opacity: .7; }\n.ys-form-foot .ys-left.ys-over { color: #a12b00; opacity: 1; }\n.ys-form-foot button {\n  border: 1px solid rgba(80, 60, 0, .35);\n  border-radius: 4px;\n  padding: 6px 14px;\n  background: rgba(255, 255, 255, .55);\n  color: var(--ys-ink);\n  font: 600 14px system-ui, sans-serif;\n  cursor: pointer;\n}\n.ys-form-foot button.ys-save { background: #6b5a00; border-color: #6b5a00; color: #fff; }\n.ys-form-foot button[disabled] { opacity: .5; cursor: not-allowed; }\n.ys-form-error { color: #a12b00; font: 14px system-ui, sans-serif; margin-top: 8px; }\n\n/* Flecks of paper the note dissolves into. */\n.ys-fleck {\n  position: fixed;\n  z-index: 1070;\n  width: 9px;\n  height: 9px;\n  background: var(--ys-paper);\n  pointer-events: none;\n}\n\n@media (max-width: 767px) {\n  .ys-board { width: 130px; height: 130px; right: 16px; }\n  .ys-note { font-size: 13px; padding: 10px 10px 18px; --ys-curl: 18px; }\n  .ys-note .ys-text { -webkit-line-clamp: 5; }\n}\n\n@media print {\n  .ys-board, .ys-overlay, .ys-add-row { display: none !important; }\n}\n","i18n":{"cy":{"_language":"Cymraeg","add_button":"Ychwanegu nodyn gludiog","board_full":"Mae'r bwrdd yn llawn ({max} nodyn)","board_full_hint":"Darllenwch a thynnwch nodyn i wneud lle i un newydd.","board_label":"Nodiadau gludiog","note_label":"Nodyn gludiog: {text}","note_label_from":"Nodyn gludiog gan {name}: {text}","note_dialog":"Nodyn gludiog","count_title":"{count} nodyn","hint_open":"Cliciwch y nodyn i'w blicio i ffwrdd am byth. Pwyswch Esc neu cliciwch y tu allan i'w roi yn ôl.","form_label":"Ychwanegu nodyn gludiog","placeholder":"Ysgrifennwch eich nodyn…","textarea_label":"Nodyn","chars_left":"{count} ar ôl","chars_over":"{count} nod yn ormod","cancel":"Canslo","save":"Glynu","byline_name":"— {name}","err_empty":"Mae'r nodyn yn wag.","err_too_long":"Gall nodyn fod yn {max} nod ar y mwyaf.","err_full":"Mae {max} nodyn yno'n barod. Darllenwch a thynnwch un yn gyntaf.","err_session":"Mae eich sesiwn wedi dod i ben. Mewngofnodwch eto i ddefnyddio nodiadau gludiog.","err_forbidden":"Does gennych chi ddim caniatâd i ddefnyddio nodiadau gludiog.","err_unavailable":"Dydy nodiadau gludiog ddim ar gael ar hyn o bryd ({status}).","err_network":"Methu cysylltu â Koha. Rhowch gynnig arall arni mewn munud.","err_remove":"Methu tynnu'r nodyn. {reason}"},"en":{"_language":"English","add_button":"Add a sticky note","board_full":"The board is full ({max} notes)","board_full_hint":"Read and remove a note to make room for a new one.","board_label":"Sticky notes","note_label":"Sticky note: {text}","note_label_from":"Sticky note from {name}: {text}","note_dialog":"Sticky note","count_title":"{count} notes","hint_open":"Click the note to peel it off for good. Press Esc or click outside to put it back.","form_label":"Add a sticky note","placeholder":"Write your note…","textarea_label":"Note","chars_left":"{count} left","chars_over":"{count} characters too long","cancel":"Cancel","save":"Stick it","byline_name":"— {name}","err_empty":"The note is empty.","err_too_long":"A note can be at most {max} characters.","err_full":"There are already {max} notes. Read and remove one first.","err_session":"Your session has ended. Log in again to use sticky notes.","err_forbidden":"You are not allowed to use sticky notes.","err_unavailable":"Sticky notes are not available right now ({status}).","err_network":"Koha could not be reached. Try again in a moment.","err_remove":"The note could not be removed. {reason}"},"es":{"_language":"Español","add_button":"Añadir una nota adhesiva","board_full":"El tablero está lleno ({max} notas)","board_full_hint":"Lea y quite una nota para dejar sitio a otra nueva.","board_label":"Notas adhesivas","note_label":"Nota adhesiva: {text}","note_label_from":"Nota adhesiva de {name}: {text}","note_dialog":"Nota adhesiva","count_title":"{count} notas","hint_open":"Haga clic en la nota para despegarla para siempre. Pulse Esc o haga clic fuera para volver a dejarla.","form_label":"Añadir una nota adhesiva","placeholder":"Escriba su nota…","textarea_label":"Nota","chars_left":"Quedan {count}","chars_over":"Sobran {count} caracteres","cancel":"Cancelar","save":"Pegarla","byline_name":"— {name}","err_empty":"La nota está vacía.","err_too_long":"Una nota puede tener como máximo {max} caracteres.","err_full":"Ya hay {max} notas. Lea y quite una primero.","err_session":"Su sesión ha terminado. Vuelva a iniciar sesión para usar las notas adhesivas.","err_forbidden":"No tiene permiso para usar las notas adhesivas.","err_unavailable":"Las notas adhesivas no están disponibles ahora mismo ({status}).","err_network":"No se pudo conectar con Koha. Inténtelo de nuevo en un momento.","err_remove":"No se pudo quitar la nota. {reason}"},"fr":{"_language":"Français","add_button":"Ajouter un pense-bête","board_full":"Le tableau est plein ({max} notes)","board_full_hint":"Lisez et retirez une note pour faire de la place.","board_label":"Pense-bêtes","note_label":"Pense-bête : {text}","note_label_from":"Pense-bête de {name} : {text}","note_dialog":"Pense-bête","count_title":"{count} notes","hint_open":"Cliquez sur la note pour la décoller définitivement. Appuyez sur Échap ou cliquez à côté pour la remettre en place.","form_label":"Ajouter un pense-bête","placeholder":"Écrivez votre note…","textarea_label":"Note","chars_left":"Encore {count} caractères","chars_over":"{count} caractères en trop","cancel":"Annuler","save":"Coller","byline_name":"— {name}","err_empty":"La note est vide.","err_too_long":"Une note peut contenir au plus {max} caractères.","err_full":"Il y a déjà {max} notes. Lisez-en une et retirez-la d'abord.","err_session":"Votre session a expiré. Reconnectez-vous pour utiliser les pense-bêtes.","err_forbidden":"Vous n'avez pas l'autorisation d'utiliser les pense-bêtes.","err_unavailable":"Les pense-bêtes ne sont pas disponibles pour le moment ({status}).","err_network":"Impossible de joindre Koha. Réessayez dans un instant.","err_remove":"La note n'a pas pu être retirée. {reason}"},"ga":{"_language":"Gaeilge","add_button":"Cuir nóta greamaitheach leis","board_full":"Tá an clár lán ({max} nóta)","board_full_hint":"Léigh agus bain nóta chun spás a dhéanamh do cheann nua.","board_label":"Nótaí greamaitheacha","note_label":"Nóta greamaitheach: {text}","note_label_from":"Nóta greamaitheach ó {name}: {text}","note_dialog":"Nóta greamaitheach","count_title":"{count} nóta","hint_open":"Cliceáil ar an nóta chun é a bhaint go buan. Brúigh Esc nó cliceáil taobh amuigh chun é a chur ar ais.","form_label":"Cuir nóta greamaitheach leis","placeholder":"Scríobh do nóta…","textarea_label":"Nóta","chars_left":"{count} fágtha","chars_over":"{count} carachtar rófhada","cancel":"Cealaigh","save":"Greamaigh é","byline_name":"— {name}","err_empty":"Tá an nóta folamh.","err_too_long":"Is féidir {max} carachtar ar a mhéad a bheith i nóta.","err_full":"Tá {max} nóta ann cheana. Léigh agus bain ceann ar dtús.","err_session":"Tá do sheisiún thart. Logáil isteach arís chun nótaí greamaitheacha a úsáid.","err_forbidden":"Níl cead agat nótaí greamaitheacha a úsáid.","err_unavailable":"Níl nótaí greamaitheacha ar fáil faoi láthair ({status}).","err_network":"Níorbh fhéidir Koha a bhaint amach. Bain triail eile as i gceann nóiméid.","err_remove":"Níorbh fhéidir an nóta a bhaint. {reason}"},"gd":{"_language":"Gàidhlig","add_button":"Cuir nòta steigeach ris","board_full":"Tha am bòrd làn ({max} nòtaichean)","board_full_hint":"Leugh is thoir air falbh nòta airson àite a dhèanamh do fhear ùr.","board_label":"Nòtaichean steigeach","note_label":"Nòta steigeach: {text}","note_label_from":"Nòta steigeach o {name}: {text}","note_dialog":"Nòta steigeach","count_title":"{count} nòtaichean","hint_open":"Briog air an nòta airson a rùsgadh dheth gu buan. Brùth Esc no briog taobh a-muigh airson a chur air ais.","form_label":"Cuir nòta steigeach ris","placeholder":"Sgrìobh an nòta agad…","textarea_label":"Nòta","chars_left":"{count} air fhàgail","chars_over":"{count} caractaran ro fhada","cancel":"Sguir dheth","save":"Steig e","byline_name":"— {name}","err_empty":"Tha an nòta falamh.","err_too_long":"Faodaidh suas ri {max} caractaran a bhith ann an nòta.","err_full":"Tha {max} nòtaichean ann mu thràth. Leugh is thoir fear air falbh an toiseach.","err_session":"Tha an seisean agad seachad. Clàraich a-steach a-rithist airson nòtaichean steigeach a chleachdadh.","err_forbidden":"Chan eil cead agad nòtaichean steigeach a chleachdadh.","err_unavailable":"Chan eil nòtaichean steigeach ri fhaighinn an-dràsta ({status}).","err_network":"Cha b' urrainn dhuinn Koha a ruigsinn. Feuch ris a-rithist an ceann tamaill.","err_remove":"Cha b' urrainn dhuinn an nòta a thoirt air falbh. {reason}"}}};
 /* Koha Yellow Sticky: sticky notes on the staff home page.
  *
  * Runs only on the staff home page (body#main_intranet-main). It adds a yellow
@@ -109,6 +120,7 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
   var API = SETUP.api || '/api/v1/contrib/yellowsticky/notes';
   var MAX = SETUP.max || 10;
   var MAX_LENGTH = SETUP.max_length || 500;
+  var LANG = pickLanguage(document.documentElement.lang);
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var notes = [];
@@ -126,7 +138,7 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
 
     placeButton();
     board = el('div', 'ys-board');
-    board.setAttribute('aria-label', 'Sticky notes');
+    board.setAttribute('aria-label', T('board_label'));
     board.setAttribute('role', 'region');
     document.body.appendChild(board);
     placeBoard();
@@ -156,17 +168,20 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
       if (res.status === 204) return null;
       return res.json().catch(function () { return null; }).then(function (data) {
         if (res.ok) return data;
-        var msg = (data && data.error) ||
-          (res.status === 401 ? 'Your session has ended. Log in again to use sticky notes.' :
-           res.status === 403 ? 'You are not allowed to use sticky notes.' :
-           'Sticky notes are not available right now (' + res.status + ').');
+        var code = data && data.code;
+        var msg = code === 'empty' ? T('err_empty') :
+          code === 'too_long' ? T('err_too_long', { max: MAX_LENGTH }) :
+          code === 'full' ? T('err_full', { max: MAX }) :
+          res.status === 401 ? T('err_session') :
+          res.status === 403 ? T('err_forbidden') :
+          T('err_unavailable', { status: res.status });
         var e = new Error(msg);
         e.status = res.status;
-        e.code = data && data.code;
+        e.code = code;
         throw e;
       });
     }, function () {
-      throw new Error('Koha could not be reached. Try again in a moment.');
+      throw new Error(T('err_network'));
     });
   }
 
@@ -205,8 +220,8 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
     var full = notes.length >= MAX;
     addButton.disabled = full;
     addButton.innerHTML = ICON + '<span></span>';
-    addButton.lastChild.textContent = full ? 'The board is full (' + MAX + ' notes)' : 'Add a sticky note';
-    addButton.title = full ? 'Read and remove a note to make room for a new one.' : '';
+    addButton.lastChild.textContent = full ? T('board_full', { max: MAX }) : T('add_button');
+    addButton.title = full ? T('board_full_hint') : '';
   }
 
   function showToast(msg) {
@@ -246,7 +261,9 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
       b.style.setProperty('--ys-dy', (depth * 9) + 'px');
       b.style.setProperty('--ys-r', tilt(note.id) + 'deg');
       b.style.zIndex = 10 + i;
-      b.setAttribute('aria-label', 'Sticky note' + (note.created_by_name ? ' from ' + note.created_by_name : '') + ': ' + note.body);
+      b.setAttribute('aria-label', note.created_by_name
+        ? T('note_label_from', { name: note.created_by_name, text: note.body })
+        : T('note_label', { text: note.body }));
       var t = el('div', 'ys-text');
       t.textContent = note.body;
       b.appendChild(t);
@@ -256,7 +273,7 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
     if (n > 1) {
       var c = el('span', 'ys-count');
       c.textContent = n;
-      c.title = n + ' notes';
+      c.title = T('count_title', { count: n });
       board.appendChild(c);
     }
     board.style.display = n ? '' : 'none';
@@ -272,7 +289,7 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
     var big = el('div', 'ys-big ys-paper ys-open');
     big.setAttribute('role', 'dialog');
     big.setAttribute('aria-modal', 'true');
-    big.setAttribute('aria-label', 'Sticky note');
+    big.setAttribute('aria-label', T('note_dialog'));
     big.tabIndex = 0;
     var text = el('div', 'ys-text');
     text.textContent = note.body;
@@ -281,7 +298,7 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
     by.textContent = byline(note);
     big.appendChild(by);
     var hint = el('div', 'ys-hint');
-    hint.textContent = 'Click the note to peel it off for good. Press Esc or click outside to put it back.';
+    hint.textContent = T('hint_open');
     overlay.appendChild(big);
     overlay.appendChild(hint);
     document.body.appendChild(overlay);
@@ -336,7 +353,7 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
       busy = false;
       if (r[1] instanceof Error) {
         small.classList.remove('ys-hidden');
-        showToast('The note could not be removed. ' + r[1].message);
+        showToast(T('err_remove', { reason: r[1].message }));
         return;
       }
       notes = notes.filter(function (x) { return x.id !== note.id; });
@@ -349,11 +366,11 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
     if (note.created_on) {
       var d = new Date(String(note.created_on).replace(' ', 'T'));
       if (!isNaN(d)) {
-        when = d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        when = d.toLocaleString(LANG.tag, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       }
     }
     var who = note.created_by_name || '';
-    return (who ? '\u2014 ' + who : '') + (who && when ? ', ' : '') + when;
+    return (who ? T('byline_name', { name: who }) : '') + (who && when ? ', ' : '') + when;
   }
 
   // ------------------------------------------------------------ adding a note
@@ -366,10 +383,10 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
     var big = el('form', 'ys-big ys-paper');
     big.setAttribute('role', 'dialog');
     big.setAttribute('aria-modal', 'true');
-    big.setAttribute('aria-label', 'Add a sticky note');
+    big.setAttribute('aria-label', T('form_label'));
     var area = document.createElement('textarea');
-    area.placeholder = 'Write your note\u2026';
-    area.setAttribute('aria-label', 'Note');
+    area.placeholder = T('placeholder');
+    area.setAttribute('aria-label', T('textarea_label'));
     area.maxLength = MAX_LENGTH * 2;   // let people paste, then show what is over
     var error = el('div', 'ys-form-error');
     error.setAttribute('role', 'alert');
@@ -377,10 +394,10 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
     var left = el('span', 'ys-left');
     var cancel = el('button', '');
     cancel.type = 'button';
-    cancel.textContent = 'Cancel';
+    cancel.textContent = T('cancel');
     var save = el('button', 'ys-save');
     save.type = 'submit';
-    save.textContent = 'Stick it';
+    save.textContent = T('save');
     foot.appendChild(left);
     foot.appendChild(cancel);
     foot.appendChild(save);
@@ -392,7 +409,7 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
 
     function count() {
       var len = area.value.trim().length;
-      left.textContent = len > MAX_LENGTH ? (len - MAX_LENGTH) + ' characters too long' : (MAX_LENGTH - len) + ' left';
+      left.textContent = len > MAX_LENGTH ? T('chars_over', { count: len - MAX_LENGTH }) : T('chars_left', { count: MAX_LENGTH - len });
       left.classList.toggle('ys-over', len > MAX_LENGTH);
       save.disabled = !len || len > MAX_LENGTH;
     }
@@ -495,6 +512,28 @@ window.YellowStickySetup = {"api":"/api/v1/contrib/yellowsticky/notes","max":10,
     return new Promise(function (done) {
       a.onfinish = done;
       a.oncancel = done;
+    });
+  }
+
+  // ------------------------------------------------------------ languages
+
+  // The catalogue for Koha's language tag: "fr-CA" uses "fr-ca" if shipped, else "fr", else
+  // English. The same rule as I18N.pm's resolve().
+  function pickLanguage(tag) {
+    var all = SETUP.i18n || {};
+    var l = String(tag || '').toLowerCase().replace(/_/g, '-');
+    while (l) {
+      if (all[l]) return { tag: tag, t: all[l] };
+      l = l.indexOf('-') > 0 ? l.replace(/-[^-]*$/, '') : '';
+    }
+    return { tag: tag || 'en', t: all.en || {} };
+  }
+
+  function T(key, vars) {
+    var s = LANG.t[key];
+    if (s == null) s = key;
+    return String(s).replace(/\{(\w+)\}/g, function (m, k) {
+      return vars && Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
     });
   }
 

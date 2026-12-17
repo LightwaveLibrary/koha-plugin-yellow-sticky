@@ -13,6 +13,7 @@
   var API = SETUP.api || '/api/v1/contrib/yellowsticky/notes';
   var MAX = SETUP.max || 10;
   var MAX_LENGTH = SETUP.max_length || 500;
+  var LANG = pickLanguage(document.documentElement.lang);
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var notes = [];
@@ -30,7 +31,7 @@
 
     placeButton();
     board = el('div', 'ys-board');
-    board.setAttribute('aria-label', 'Sticky notes');
+    board.setAttribute('aria-label', T('board_label'));
     board.setAttribute('role', 'region');
     document.body.appendChild(board);
     placeBoard();
@@ -60,17 +61,20 @@
       if (res.status === 204) return null;
       return res.json().catch(function () { return null; }).then(function (data) {
         if (res.ok) return data;
-        var msg = (data && data.error) ||
-          (res.status === 401 ? 'Your session has ended. Log in again to use sticky notes.' :
-           res.status === 403 ? 'You are not allowed to use sticky notes.' :
-           'Sticky notes are not available right now (' + res.status + ').');
+        var code = data && data.code;
+        var msg = code === 'empty' ? T('err_empty') :
+          code === 'too_long' ? T('err_too_long', { max: MAX_LENGTH }) :
+          code === 'full' ? T('err_full', { max: MAX }) :
+          res.status === 401 ? T('err_session') :
+          res.status === 403 ? T('err_forbidden') :
+          T('err_unavailable', { status: res.status });
         var e = new Error(msg);
         e.status = res.status;
-        e.code = data && data.code;
+        e.code = code;
         throw e;
       });
     }, function () {
-      throw new Error('Koha could not be reached. Try again in a moment.');
+      throw new Error(T('err_network'));
     });
   }
 
@@ -109,8 +113,8 @@
     var full = notes.length >= MAX;
     addButton.disabled = full;
     addButton.innerHTML = ICON + '<span></span>';
-    addButton.lastChild.textContent = full ? 'The board is full (' + MAX + ' notes)' : 'Add a sticky note';
-    addButton.title = full ? 'Read and remove a note to make room for a new one.' : '';
+    addButton.lastChild.textContent = full ? T('board_full', { max: MAX }) : T('add_button');
+    addButton.title = full ? T('board_full_hint') : '';
   }
 
   function showToast(msg) {
@@ -150,7 +154,9 @@
       b.style.setProperty('--ys-dy', (depth * 9) + 'px');
       b.style.setProperty('--ys-r', tilt(note.id) + 'deg');
       b.style.zIndex = 10 + i;
-      b.setAttribute('aria-label', 'Sticky note' + (note.created_by_name ? ' from ' + note.created_by_name : '') + ': ' + note.body);
+      b.setAttribute('aria-label', note.created_by_name
+        ? T('note_label_from', { name: note.created_by_name, text: note.body })
+        : T('note_label', { text: note.body }));
       var t = el('div', 'ys-text');
       t.textContent = note.body;
       b.appendChild(t);
@@ -160,7 +166,7 @@
     if (n > 1) {
       var c = el('span', 'ys-count');
       c.textContent = n;
-      c.title = n + ' notes';
+      c.title = T('count_title', { count: n });
       board.appendChild(c);
     }
     board.style.display = n ? '' : 'none';
@@ -176,7 +182,7 @@
     var big = el('div', 'ys-big ys-paper ys-open');
     big.setAttribute('role', 'dialog');
     big.setAttribute('aria-modal', 'true');
-    big.setAttribute('aria-label', 'Sticky note');
+    big.setAttribute('aria-label', T('note_dialog'));
     big.tabIndex = 0;
     var text = el('div', 'ys-text');
     text.textContent = note.body;
@@ -185,7 +191,7 @@
     by.textContent = byline(note);
     big.appendChild(by);
     var hint = el('div', 'ys-hint');
-    hint.textContent = 'Click the note to peel it off for good. Press Esc or click outside to put it back.';
+    hint.textContent = T('hint_open');
     overlay.appendChild(big);
     overlay.appendChild(hint);
     document.body.appendChild(overlay);
@@ -240,7 +246,7 @@
       busy = false;
       if (r[1] instanceof Error) {
         small.classList.remove('ys-hidden');
-        showToast('The note could not be removed. ' + r[1].message);
+        showToast(T('err_remove', { reason: r[1].message }));
         return;
       }
       notes = notes.filter(function (x) { return x.id !== note.id; });
@@ -253,11 +259,11 @@
     if (note.created_on) {
       var d = new Date(String(note.created_on).replace(' ', 'T'));
       if (!isNaN(d)) {
-        when = d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        when = d.toLocaleString(LANG.tag, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
       }
     }
     var who = note.created_by_name || '';
-    return (who ? '\u2014 ' + who : '') + (who && when ? ', ' : '') + when;
+    return (who ? T('byline_name', { name: who }) : '') + (who && when ? ', ' : '') + when;
   }
 
   // ------------------------------------------------------------ adding a note
@@ -270,10 +276,10 @@
     var big = el('form', 'ys-big ys-paper');
     big.setAttribute('role', 'dialog');
     big.setAttribute('aria-modal', 'true');
-    big.setAttribute('aria-label', 'Add a sticky note');
+    big.setAttribute('aria-label', T('form_label'));
     var area = document.createElement('textarea');
-    area.placeholder = 'Write your note\u2026';
-    area.setAttribute('aria-label', 'Note');
+    area.placeholder = T('placeholder');
+    area.setAttribute('aria-label', T('textarea_label'));
     area.maxLength = MAX_LENGTH * 2;   // let people paste, then show what is over
     var error = el('div', 'ys-form-error');
     error.setAttribute('role', 'alert');
@@ -281,10 +287,10 @@
     var left = el('span', 'ys-left');
     var cancel = el('button', '');
     cancel.type = 'button';
-    cancel.textContent = 'Cancel';
+    cancel.textContent = T('cancel');
     var save = el('button', 'ys-save');
     save.type = 'submit';
-    save.textContent = 'Stick it';
+    save.textContent = T('save');
     foot.appendChild(left);
     foot.appendChild(cancel);
     foot.appendChild(save);
@@ -296,7 +302,7 @@
 
     function count() {
       var len = area.value.trim().length;
-      left.textContent = len > MAX_LENGTH ? (len - MAX_LENGTH) + ' characters too long' : (MAX_LENGTH - len) + ' left';
+      left.textContent = len > MAX_LENGTH ? T('chars_over', { count: len - MAX_LENGTH }) : T('chars_left', { count: MAX_LENGTH - len });
       left.classList.toggle('ys-over', len > MAX_LENGTH);
       save.disabled = !len || len > MAX_LENGTH;
     }
@@ -399,6 +405,28 @@
     return new Promise(function (done) {
       a.onfinish = done;
       a.oncancel = done;
+    });
+  }
+
+  // ------------------------------------------------------------ languages
+
+  // The catalogue for Koha's language tag: "fr-CA" uses "fr-ca" if shipped, else "fr", else
+  // English. The same rule as I18N.pm's resolve().
+  function pickLanguage(tag) {
+    var all = SETUP.i18n || {};
+    var l = String(tag || '').toLowerCase().replace(/_/g, '-');
+    while (l) {
+      if (all[l]) return { tag: tag, t: all[l] };
+      l = l.indexOf('-') > 0 ? l.replace(/-[^-]*$/, '') : '';
+    }
+    return { tag: tag || 'en', t: all.en || {} };
+  }
+
+  function T(key, vars) {
+    var s = LANG.t[key];
+    if (s == null) s = key;
+    return String(s).replace(/\{(\w+)\}/g, function (m, k) {
+      return vars && Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m;
     });
   }
 

@@ -34,7 +34,12 @@
 <div id="sub-header"><input placeholder="Check out: enter patron card number or partial name"></div>
 <div class="demo-banner">Demo: a stand-in for the Koha staff home page. Notes are kept only in this browser.
   <button type="button" onclick="localStorage.removeItem('ys-demo-notes'); location.reload()">Start over</button>
-  <button type="button" onclick="ysDemoFill()">Fill the board</button></div>
+  <button type="button" onclick="ysDemoFill()">Fill the board</button>
+  <label style="margin-left:12px">Koha language
+    <select onchange="localStorage.setItem('ys-demo-lang', this.value); location.reload()" id="ys-demo-lang">
+      <option value="en">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option>
+      <option value="cy-GB">Cymraeg</option><option value="gd">Gàidhlig</option><option value="ga">Gaeilge</option>
+    </select></label></div>
 <div id="container-main">
   <div class="row">
     <div class="col-sm-3">
@@ -56,6 +61,12 @@
   </div>
 </div>
 <script>
+// Koha sets <html lang> to the staff member's language; the demo lets you pick it.
+(function () {
+  var l = localStorage.getItem('ys-demo-lang') || 'en';
+  document.documentElement.lang = l;
+  document.getElementById('ys-demo-lang').value = l;
+})();
 // A pretend Koha REST API for the plugin's endpoints, kept in localStorage.
 (function () {
   var KEY = 'ys-demo-notes';

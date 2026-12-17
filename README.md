@@ -23,6 +23,11 @@ and peels it off.
   Changed your mind? Press Esc or click outside the note and it goes back on the stack.
 - **Up to 10 notes.** When the board is full, the button says so until someone removes one.
 
+- **Six languages.** English, Spanish, French, Welsh, Scottish Gaelic and Irish, the same as
+  Koha OfflinePlus. The notes follow each staff member's Koha language, with nothing to set up.
+  The non-English text is a draft waiting for review by native speakers
+  ([docs/translating.md](docs/translating.md)).
+
 Notes only show on the staff home page, not on any other Koha page. They are shared by the
 whole staff interface (every library and every staff member sees the same board).
 
@@ -63,13 +68,14 @@ see, add and remove notes. That is checked by Koha's REST API on every request.
 ## Try it without Koha
 
 `demo/build.sh` writes `demo/index.html`, a stand-in for the staff home page with the plugin's
-real script on it and a pretend API kept in the browser. Open it in any browser.
+real script on it and a pretend API kept in the browser. Open it in any browser, and use its
+language menu to see each translation.
 
 ## Develop
 
 ```
 cd plugin
-prove -I. -It/lib t/        # note rules, REST spec and page script, no Koha needed
+prove -I. -It/lib t/        # note rules, REST spec, page script and translations, no Koha needed
 ./build.sh
 ```
 
