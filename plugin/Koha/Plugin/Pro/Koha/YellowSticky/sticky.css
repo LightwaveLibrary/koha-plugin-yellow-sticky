@@ -157,6 +157,18 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* Koha colours links itself, so say it for every state. The padding makes a near miss, which
+   would peel the note off, less likely. */
+.ys-big a.ys-link, .ys-big a.ys-link:visited, .ys-big a.ys-link:hover, .ys-big a.ys-link:active {
+  padding: 4px 2px;
+  margin: 0 -2px;
+  color: #0b4a8f;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  cursor: pointer;
+}
+.ys-big a.ys-link:hover { background: rgba(255, 255, 255, .5); border-radius: 3px; }
+.ys-big a.ys-link:focus-visible { outline: 2px solid #0b4a8f; border-radius: 3px; }
 .ys-big .ys-by {
   margin-top: 18px;
   font-size: 15px;

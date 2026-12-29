@@ -24,6 +24,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y libjson-perl libdbd-mysql-perl
       - run: cd plugin && prove -I. -It/lib t/
       - run: node --check plugin/Koha/Plugin/Pro/Koha/YellowSticky/sticky.js
+      - run: node plugin/t/links.js
       - run: cd plugin && ./build.sh
       - uses: actions/upload-artifact@v4
         with:

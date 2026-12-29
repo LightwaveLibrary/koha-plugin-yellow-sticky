@@ -4,7 +4,7 @@
  * "Add a sticky note" button at the bottom of the main menu, and stacks the notes
  * (up to 10, shared by all staff) in the top right corner. Click a note to bring it up
  * close; click it again and it dissolves away for good. Esc or a click outside the note
- * puts it back on the stack instead.
+ * puts it back on the stack instead. Web addresses in a note that is up close are links.
  */
 (function () {
   'use strict';
@@ -185,7 +185,7 @@
     big.setAttribute('aria-label', T('note_dialog'));
     big.tabIndex = 0;
     var text = el('div', 'ys-text');
-    text.textContent = note.body;
+    fillWithLinks(text, note.body);
     big.appendChild(text);
     var by = el('div', 'ys-by');
     by.textContent = byline(note);
@@ -251,6 +251,59 @@
       }
       notes = notes.filter(function (x) { return x.id !== note.id; });
       render();
+    });
+  }
+
+  // ------------------------------------------------------------ links in a note
+
+  // What counts as a web address: http://..., https://..., www...., or an IP address with or
+  // without a port and path (192.168.1.20:8080/admin). The first group is what comes before it,
+  // so that an e-mail address or a longer dotted number isn't mistaken for one.
+  var ADDRESS = new RegExp('(^|[^\\w@./-])(' +
+    '(?:https?:\\/\\/|www\\.)[^\\s<>"\'.,;:!?/#()\\]][^\\s<>"]*' +
+    '|(\\d{1,3}(?:\\.\\d{1,3}){3})(?::\\d{1,5})?(?:[/?#][^\\s<>"]*)?(?![\\w@-]|[.:]\\w)' +
+    ')', 'gi');
+
+  // Splits a note's text into [{ text, href }]; href is only there for web addresses, and
+  // always starts with http:// or https://.
+  function splitLinks(body) {
+    var parts = [], at = 0, m;
+    ADDRESS.lastIndex = 0;
+    while ((m = ADDRESS.exec(body))) {
+      if (m[3] && m[3].split('.').some(function (n) { return +n > 255; })) continue;
+      var url = trimAddress(m[2]);
+      var from = m.index + m[1].length;
+      if (from > at) parts.push({ text: body.slice(at, from) });
+      parts.push({ text: url, href: /^https?:/i.test(url) ? url : 'http://' + url });
+      at = ADDRESS.lastIndex = from + url.length;
+    }
+    if (at < body.length) parts.push({ text: body.slice(at) });
+    return parts;
+  }
+
+  // The full stop, comma or closing bracket after an address belongs to the sentence, not to
+  // the address. A bracket opened inside the address stays: .../wiki/Koha_(software)
+  function trimAddress(url) {
+    for (;;) {
+      var last = url.slice(-1);
+      var open = last === ')' ? '(' : last === ']' ? '[' : '';
+      var extra = open ? url.split(last).length > url.split(open).length : /[.,;:!?'*\u2019\u201d\u2026\u00bb]/.test(last);
+      if (!extra) return url;
+      url = url.slice(0, -1);
+    }
+  }
+
+  function fillWithLinks(node, body) {
+    splitLinks(body).forEach(function (part) {
+      if (!part.href) return node.appendChild(document.createTextNode(part.text));
+      var a = el('a', 'ys-link');
+      a.href = part.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = part.text;
+      // Following a link must not peel the note off.
+      a.addEventListener('click', function (e) { e.stopPropagation(); });
+      node.appendChild(a);
     });
   }
 
@@ -435,6 +488,8 @@
     if (cls) n.className = cls;
     return n;
   }
+
+  if (typeof module === 'object' && module.exports) module.exports = { splitLinks: splitLinks };   // for t/links.js
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
