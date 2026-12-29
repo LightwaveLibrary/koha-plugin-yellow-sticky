@@ -9,13 +9,13 @@ use JSON qw(decode_json);
 use Koha::Plugin::Pro::Koha::YellowSticky::Notes;
 use Koha::Plugin::Pro::Koha::YellowSticky::I18N;
 
-our $VERSION = '0.2.0';
+our $VERSION = '0.3.0';
 
 our $metadata = {
     name            => 'Koha Yellow Sticky',
     author          => 'Koha Yellow Sticky contributors',
     date_authored   => '2026-12-17',
-    date_updated    => '2026-12-17',
+    date_updated    => '2026-12-29',
     minimum_version => '24.05.00.000',
     maximum_version => undef,
     version         => $VERSION,
