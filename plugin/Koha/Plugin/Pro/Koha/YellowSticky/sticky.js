@@ -326,7 +326,7 @@
     busy = true;
     showToast('');
     var overlay = el('div', 'ys-overlay');
-    var big = el('form', 'ys-big ys-paper');
+    var big = el('div', 'ys-big ys-paper');   // not a <form>: file previews and other sandboxed frames block submitting one
     big.setAttribute('role', 'dialog');
     big.setAttribute('aria-modal', 'true');
     big.setAttribute('aria-label', T('form_label'));
@@ -342,7 +342,7 @@
     cancel.type = 'button';
     cancel.textContent = T('cancel');
     var save = el('button', 'ys-save');
-    save.type = 'submit';
+    save.type = 'button';
     save.textContent = T('save');
     foot.appendChild(left);
     foot.appendChild(cancel);
@@ -402,7 +402,7 @@
       });
     }
     area.addEventListener('input', count);
-    big.addEventListener('submit', function (e) { e.preventDefault(); if (!save.disabled) submit(); });
+    save.addEventListener('click', submit);
     cancel.addEventListener('click', close);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
     document.addEventListener('keydown', onKey);
