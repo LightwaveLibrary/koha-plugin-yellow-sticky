@@ -84,7 +84,8 @@ var ysStore = (function () {
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':00'; };
   var seed = function () { save([
     { id: 1, body: 'Book drop key is in the top drawer of the circ desk.', created_on: now(), created_by_name: 'Maria Lopez' },
-    { id: 2, body: 'Storytime moved to the community room this Saturday!\n\nSet up chairs by 9:30.', created_on: now(), created_by_name: 'Sam Patel' }
+    { id: 2, body: 'Storytime moved to the community room this Saturday!\n\nSet up chairs by 9:30.', created_on: now(), created_by_name: 'Sam Patel' },
+    { id: 3, body: 'New to Koha? Start here:\nhttps://koha-community.org', created_on: now(), created_by_name: 'Maria Lopez' }
   ]); };
   if (!load()) seed();
   // Reloading the frame would lose notes kept in memory, so the demo re-runs the plugin instead.
