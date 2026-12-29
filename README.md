@@ -19,6 +19,9 @@ and peels it off.
   small badge shows how many are on the board.
 - **Click to read.** Clicking a note zooms it to the middle of the screen, big enough to read
   comfortably, with who wrote it and when.
+- **Links work.** Web addresses in a note (`https://…`, `http://…`, `www.…`, or an IP address such
+  as `192.168.1.20:8080`) become links once the note is zoomed. They open in a new tab, and
+  the note stays up.
 - **Click again to peel it off.** The note dissolves away and is gone for good, for everyone.
   Changed your mind? Press Esc or click outside the note and it goes back on the stack.
 - **Up to 10 notes.** When the board is full, the button says so until someone removes one.
@@ -80,6 +83,7 @@ language menu to see each translation.
 ```
 cd plugin
 prove -I. -It/lib t/        # note rules, REST spec, page script and translations, no Koha needed
+node t/links.js             # which web addresses in a note become links
 ./build.sh
 ```
 
