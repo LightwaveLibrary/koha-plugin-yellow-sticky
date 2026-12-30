@@ -17,6 +17,8 @@
   "cancel": "Cancelar",
   "save": "Pegarla",
   "byline_name": "— {name}",
+  "see_news": "Ver la noticia: {title}",
+  "see_news_plain": "Ver la noticia",
   "err_empty": "La nota está vacía.",
   "err_too_long": "Una nota puede tener como máximo {max} caracteres.",
   "err_full": "Ya hay {max} notas. Lea y quite una primero.",

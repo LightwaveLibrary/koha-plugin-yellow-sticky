@@ -17,6 +17,8 @@
   "cancel": "Cancel",
   "save": "Stick it",
   "byline_name": "— {name}",
+  "see_news": "See the news: {title}",
+  "see_news_plain": "See the news",
   "err_empty": "The note is empty.",
   "err_too_long": "A note can be at most {max} characters.",
   "err_full": "There are already {max} notes. Read and remove one first.",

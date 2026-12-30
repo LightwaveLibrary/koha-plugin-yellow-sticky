@@ -17,6 +17,8 @@
   "cancel": "Cealaigh",
   "save": "Greamaigh é",
   "byline_name": "— {name}",
+  "see_news": "Féach an nuacht: {title}",
+  "see_news_plain": "Féach an nuacht",
   "err_empty": "Tá an nóta folamh.",
   "err_too_long": "Is féidir {max} carachtar ar a mhéad a bheith i nóta.",
   "err_full": "Tá {max} nóta ann cheana. Léigh agus bain ceann ar dtús.",

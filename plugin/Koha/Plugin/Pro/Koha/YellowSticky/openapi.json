@@ -9,7 +9,7 @@
       "responses": {
         "200": {
           "description": "The notes",
-          "schema": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "body": { "type": "string" }, "created_on": { "type": "string" }, "created_by_name": { "type": ["string", "null"] } } } }
+          "schema": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "body": { "type": "string" }, "created_on": { "type": "string" }, "created_by_name": { "type": ["string", "null"] }, "texts": { "type": "object" }, "news_ids": { "type": "array", "items": { "type": "integer" } }, "news_url": { "type": "string" } } } }
         },
         "401": { "description": "Not logged in", "schema": { "type": "object" } },
         "403": { "description": "Not allowed", "schema": { "type": "object" } }

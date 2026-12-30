@@ -17,6 +17,8 @@
   "cancel": "Canslo",
   "save": "Glynu",
   "byline_name": "— {name}",
+  "see_news": "Gweld y newyddion: {title}",
+  "see_news_plain": "Gweld y newyddion",
   "err_empty": "Mae'r nodyn yn wag.",
   "err_too_long": "Gall nodyn fod yn {max} nod ar y mwyaf.",
   "err_full": "Mae {max} nodyn yno'n barod. Darllenwch a thynnwch un yn gyntaf.",
