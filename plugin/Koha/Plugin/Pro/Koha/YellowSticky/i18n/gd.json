@@ -17,6 +17,8 @@
   "cancel": "Sguir dheth",
   "save": "Steig e",
   "byline_name": "— {name}",
+  "see_news": "Faic an naidheachd: {title}",
+  "see_news_plain": "Faic an naidheachd",
   "err_empty": "Tha an nòta falamh.",
   "err_too_long": "Faodaidh suas ri {max} caractaran a bhith ann an nòta.",
   "err_full": "Tha {max} nòtaichean ann mu thràth. Leugh is thoir fear air falbh an toiseach.",

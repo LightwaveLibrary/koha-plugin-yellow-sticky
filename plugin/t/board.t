@@ -70,6 +70,38 @@ ok scalar $N->add( %db, body => 'Room again' ), 'room for one more';
 ok $plugin->upgrade, 'upgrade';
 is scalar @{ $N->list(%db) }, 10, 'upgrading keeps the notes';
 
+# Notes from other plugins, on a table that version 0.3.0 made.
+$dbh->do("DROP TABLE $t");
+$dbh->do("CREATE TABLE $t (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, body TEXT NOT NULL, created_by INT NULL, created_on DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+$dbh->do("INSERT INTO $t (body, created_by, created_on) VALUES ('Old note', 7, NOW())");
+ok $plugin->upgrade && $plugin->upgrade, 'upgrade from 0.3.0, twice';
+is $N->list(%db)->[0]{body}, 'Old note', 'its note is still there';
+my %note = ( source => 'Koha Shout', ref => 'shout:1', body => 'Été ☕', title => "Summer\n reading", texts => { 'es-ES' => { body => 'Verano', title => 'Lectura' } }, news_ids => [ 12, 13 ], news_url => 'https://x.example/?news_id=12' );
+my ($id) = $plugin->stick( {%note} );
+my $n = $N->list(%db)->[1];
+is $n->{created_by_name}, 'Koha Shout', 'says who it is from';
+is_deeply $n->{texts}, { default => { title => 'Summer reading' }, 'es-es' => { body => 'Verano', title => 'Lectura' } }, 'translations';
+is_deeply [ $n->{news_url}, $n->{news_ids} ], [ @note{qw(news_url news_ids)} ], 'where the news is';
+is_deeply [ $plugin->stick( { %note, body => 'Changed' } ) ], [$id], 'the same ref changes the same note';
+is scalar @{ $N->list(%db) }, 2;
+$plugin->stick( { %note, news_url => 'javascript:alert(1)' } );
+ok !exists $N->list(%db)->[1]{news_url}, 'only web addresses';
+$plugin->stick( { %note, starts_on => '2999-01-01' } );
+is scalar @{ $N->list(%db) }, 1, 'not up before its first day';
+$plugin->stick( { %note, ends_on => '2020-01-01' } );
+is scalar @{ $N->list(%db) }, 1, 'nor after its last';
+($id) = $plugin->stick( {%note} );
+ok $plugin->sticks('shout:1'), 'on the board';
+$N->remove( %db, id => $id );
+ok !$plugin->sticks('shout:1'), 'someone peeled it off';
+$plugin->stick( { %note, ref => "shout:$_" } ) for 2 .. 10;
+is_deeply [ $plugin->stick( {%note} ) ], [ undef, 'full' ], 'a full board stays full';
+is_deeply [ $plugin->stick( { %note, ref => 'shout:2', body => 'ok' } ) ], [ $N->list(%db)->[1]{id} ], 'but a note already up can change';
+ok $plugin->unstick('shout:2') && !$plugin->unstick('shout:2'), 'taken down once';
+is_deeply [ $plugin->stick( { %note, ref => '' } ) ], [ undef, 'bad_ref' ];
+is_deeply [ $plugin->stick( { %note, body => ' ' } ) ], [ undef, 'empty' ];
+ok !$dbh->{BegunWork}, 'no transaction left open';
+
 ok $plugin->uninstall, 'uninstall';
 ok !@{ $dbh->selectall_arrayref("SHOW TABLES LIKE '$t'") }, 'table gone';
 $dbh->do('DROP TABLE IF EXISTS borrowers');

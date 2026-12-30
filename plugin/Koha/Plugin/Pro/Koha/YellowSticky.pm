@@ -9,7 +9,7 @@ use JSON qw(decode_json);
 use Koha::Plugin::Pro::Koha::YellowSticky::Notes;
 use Koha::Plugin::Pro::Koha::YellowSticky::I18N;
 
-our $VERSION = '0.3.0';
+our $VERSION = '0.4.0';
 
 our $metadata = {
     name            => 'Koha Yellow Sticky',
@@ -96,7 +96,57 @@ sub _ensure_schema {
             created_on DATETIME NOT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     });
+
+    # Version 0.4.0: what a note from another plugin carries (see stick, below).
+    my $dbh = C4::Context->dbh;
+    my %has = map { $_->[0] => 1 } @{ $dbh->selectall_arrayref("SHOW COLUMNS FROM $notes") };
+    my @new = (
+        [ source    => 'VARCHAR(40) NULL' ],      # who it is from, shown instead of a person
+        [ ref       => 'VARCHAR(80) NULL UNIQUE' ],    # the other plugin's own name for the note
+        [ texts     => 'TEXT NULL' ],             # JSON: translations and the name of its news item
+        [ news_ids  => 'TEXT NULL' ],             # comma-separated
+        [ news_url  => 'VARCHAR(500) NULL' ],
+        [ starts_on => 'DATE NULL' ],
+        [ ends_on   => 'DATE NULL' ],             # its last day on the board
+    );
+    $dbh->do("ALTER TABLE $notes ADD COLUMN `$_->[0]` $_->[1]") for grep { !$has{ $_->[0] } } @new;
     return 1;
+}
+
+# ---------------------------------------------------------------- notes from other plugins
+#
+# Another Koha plugin on the same server can put a note on the board and take it down again:
+#
+#   my $board = Koha::Plugin::Pro::Koha::YellowSticky->new;
+#   my ( $id, $why ) = $board->stick( {
+#       source    => 'Koha Shout',              # shown as who it is from
+#       ref       => 'shout:0a1b...',           # yours to choose; the same ref changes the same note
+#       body      => 'Summer reading starts Friday!',
+#       # all of these are optional
+#       title     => 'Summer reading',          # the news item it points to
+#       texts     => { es => { body => '...', title => '...' } },
+#       news_ids  => [12],                      # additional_contents.id, one for each branch's copy
+#       news_url  => 'https://...',             # where to read it when it isn't on this page
+#       starts_on => '2027-06-01', ends_on => '2027-06-30',
+#   } );
+#   $board->sticks('shout:0a1b...');            # is it still there, or did someone peel it off?
+#   $board->unstick('shout:0a1b...');
+#
+# $why is empty, too_long, full or bad_ref. Check $board->can('stick') first.
+
+sub stick {
+    my ( $self, $note ) = @_;
+    return Koha::Plugin::Pro::Koha::YellowSticky::Notes->stick( dbh => C4::Context->dbh, table => $self->notes_table, note => $note );
+}
+
+sub sticks {
+    my ( $self, $ref ) = @_;
+    return scalar C4::Context->dbh->selectrow_array( 'SELECT COUNT(*) FROM ' . $self->notes_table . ' WHERE ref = ?', undef, $ref );
+}
+
+sub unstick {
+    my ( $self, $ref ) = @_;
+    return C4::Context->dbh->do( 'DELETE FROM ' . $self->notes_table . ' WHERE ref = ?', undef, $ref ) > 0;
 }
 
 sub install {

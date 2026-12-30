@@ -38,7 +38,7 @@
     window.addEventListener('resize', placeBoard);
 
     request('GET', API).then(function (list) {
-      notes = list || [];
+      notes = (list || []).map(inMyLanguage);
       render();
     }, function (err) {
       showToast(err.message);
@@ -187,6 +187,8 @@
     var text = el('div', 'ys-text');
     fillWithLinks(text, note.body);
     big.appendChild(text);
+    var news = newsLink(note, function () { back(); });
+    if (news) big.appendChild(news);
     var by = el('div', 'ys-by');
     by.textContent = byline(note);
     big.appendChild(by);
@@ -307,6 +309,42 @@
     });
   }
 
+  // ------------------------------------------------------------ a note that points to a news item
+
+  // Another plugin can send its note in several languages. Uses the closest one.
+  function inMyLanguage(note) {
+    var all = note.texts || {};
+    note.news_title = (all.default || {}).title || '';
+    var l = String(LANG.tag || '').toLowerCase().replace(/_/g, '-');
+    while (l && !all[l]) l = l.indexOf('-') > 0 ? l.replace(/-[^-]*$/, '') : '';
+    if (l && all[l].body) note.body = all[l].body;
+    if (l && all[l].title) note.news_title = all[l].title;
+    return note;
+  }
+
+  // If the news item is on this page, goes to it and lights it up. Otherwise opens it in a new tab.
+  function newsLink(note, close) {
+    var here = (note.news_ids || []).map(function (id) { return document.getElementById('news' + id); }).filter(Boolean)[0];
+    if (!here && !/^https?:\/\//i.test(note.news_url || '')) return null;
+    var a = el('a', 'ys-link ys-news-link');
+    a.textContent = note.news_title ? T('see_news', { title: note.news_title }) : T('see_news_plain');
+    a.href = here ? '#' + here.id : note.news_url;
+    if (!here) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    a.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.stopPropagation(); });
+    a.addEventListener('click', function (e) {
+      e.stopPropagation();   // reading it must not peel the note off
+      if (!here) return;
+      e.preventDefault();
+      close();
+      here.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
+      here.classList.remove('ys-spotlight');
+      void here.offsetWidth;   // so that a second visit lights it up again
+      here.classList.add('ys-spotlight');
+      setTimeout(function () { here.classList.remove('ys-spotlight'); }, 4000);
+    });
+    return a;
+  }
+
   function byline(note) {
     var when = '';
     if (note.created_on) {
@@ -397,7 +435,7 @@
         error.textContent = e.message;
         count();
         if (e.code === 'full') {
-          request('GET', API).then(function (list) { notes = list || []; render(); });
+          request('GET', API).then(function (list) { notes = (list || []).map(inMyLanguage); render(); });
         }
       });
     }

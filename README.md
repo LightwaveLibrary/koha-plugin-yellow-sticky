@@ -22,6 +22,8 @@ and peels it off.
 - **Links work.** Web addresses in a note (`https://…`, `http://…`, `www.…`, or an IP address such
   as `192.168.1.20:8080`) become links once the note is zoomed. They open in a new tab, and
   the note stays up.
+- **Notes from other plugins.** Another Koha plugin can put up a note that links to a
+  news item and comes down with it. How to do this is described above `stick` in `YellowSticky.pm`.
 - **Click again to peel it off.** The note dissolves away and is gone for good, for everyone.
   Changed your mind? Press Esc or click outside the note and it goes back on the stack.
 - **Up to 10 notes.** When the board is full, the button says so until someone removes one.
@@ -55,7 +57,7 @@ see, add and remove notes. That is checked by Koha's REST API on every request.
 
 | Table | Purpose |
 |---|---|
-| `notes` | Each note's text (up to 500 characters), who wrote it and when |
+| `notes` | Each note's text (up to 500 characters), who wrote it and when, and for notes from other plugins the news item and dates |
 
 ## Under the hood
 
