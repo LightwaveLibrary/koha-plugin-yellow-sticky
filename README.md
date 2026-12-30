@@ -22,9 +22,8 @@ and peels it off.
 - **Links work.** Web addresses in a note (`https://…`, `http://…`, `www.…`, or an IP address such
   as `192.168.1.20:8080`) become links once the note is zoomed. They open in a new tab, and
   the note stays up.
-- **Notes from other plugins.** [Koha Shout](https://github.com/LightwaveLibrary/koha-plugin-shout) can send a
-  note along with a news post. The note links to the news item and comes down with it. How another
-  plugin does this is described above `stick` in `YellowSticky.pm`.
+- **Notes from other plugins.** Another Koha plugin can put up a note that links to a
+  news item and comes down with it. How to do this is described above `stick` in `YellowSticky.pm`.
 - **Click again to peel it off.** The note dissolves away and is gone for good, for everyone.
   Changed your mind? Press Esc or click outside the note and it goes back on the stack.
 - **Up to 10 notes.** When the board is full, the button says so until someone removes one.
